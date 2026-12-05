@@ -312,7 +312,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'd';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first)
+var UI_BUILD = 'e';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -477,7 +477,20 @@ var MW = /^\d+$/.test(Q.get('p') || '') ? Q.get('p') : ls.get('gw_mon_w') === 'm
 // Two sources, merged by month: MONA = numbers and rule-picked facts MidAm's game sends to the back end by itself;
 // MONH = monthly.json next to this page, hand-written (record card and fact groups; a group here replaces the
 // rule-picked group with the same title, an empty one hides it). Either source alone still shows.
-var MONA = null, MONH = null, MONLEFT = 2;
+// MONX = one hand-written file per month, facts-YYYY-MM.json ({record, groups}), read when that month is shown.
+// It wins over monthly.json, so a new month is one new file and older months are never touched.
+var MONA = null, MONH = null, MONLEFT = 2, MONX = {}, MONF = {};
+function monFacts(id) {
+  if (MONF[id]) return;
+  MONF[id] = 1;
+  fetch('facts-' + id + '.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (h) {
+    if (h && typeof h === 'object' && (h.record || Array.isArray(h.groups))) { MONX[id] = h; monMerge(); }
+  }).catch(function () {});
+}
+function monHand(a, h) {
+  if (h.record) a.record = h.record;
+  if (Array.isArray(h.groups)) { var seen = {}; h.groups.forEach(function (g) { seen[g.t] = 1; }); a.groups = h.groups.concat((a.groups || []).filter(function (g) { return !seen[g.t]; })); }
+}
 function monMerge() {
   var by = {}, ids = [], MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   (MONA || []).forEach(function (m) { if (m && /^\d{4}-\d{2}$/.test(m.id || '') && !by[m.id]) { by[m.id] = Object.assign({}, m); ids.push(m.id); } });
@@ -485,11 +498,11 @@ function monMerge() {
     if (!h || !/^\d{4}-\d{2}$/.test(h.id || '')) return;
     var a = by[h.id];
     if (!a) { by[h.id] = Object.assign({}, h); ids.push(h.id); return; }
-    if (h.record) a.record = h.record;
-    if (Array.isArray(h.groups)) { var seen = {}; h.groups.forEach(function (g) { seen[g.t] = 1; }); a.groups = h.groups.concat((a.groups || []).filter(function (g) { return !seen[g.t]; })); }
+    monHand(a, h);
   });
   var out = ids.sort().reverse().map(function (id) {
     var m = by[id];
+    if (MONX[id]) monHand(m, MONX[id]);
     if (!m.title) m.title = MN[+id.slice(5) - 1] + ' ' + id.slice(0, 4);
     if (!m.vs) m.vs = 'the month before';
     m.groups = (m.groups || []).filter(function (g) { return g && g.t && Array.isArray(g.f) && g.f.length; });
@@ -594,6 +607,7 @@ function renderMon() {
   if (MON === null) { box.innerHTML = '<p class="k" style="margin:12px 4px">Loading…</p>'; return; }
   if (!MON.length) { box.innerHTML = '<p class="k" style="margin:12px 4px">No monthly report yet. MidAm posts one after each month ends.</p>'; return; }
   var M = MON.filter(function (m) { return m.id === MONSEL; })[0] || MON[0], mem = M.members || [];
+  monFacts(M.id);
   var uid = me || ls.get('gw_me_id'), byId = function (id) { return mem.filter(function (r) { return r.id === id; })[0]; }, viewer = byId(uid);
   var P = MW === 'me' ? viewer : MW !== 'all' ? byId(MW) : null, my = P || viewer, isMe = P && P === viewer;
   var you = function (a, b) { return isMe ? a : b.replace('@', esc(P.n)); };
