@@ -149,6 +149,84 @@ th.d{width:52px}
 .ag .gl{color:var(--mut);font-size:13px}
 .ag .gs{font-size:12px;line-height:1.4}
 .near{display:inline-block;font-size:10px;font-weight:700;color:var(--subtx);background:var(--subbg);border-radius:4px;padding:0 4px;margin-left:4px}
+/* Monthly tab */
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 4px 0}
+.mhead select{flex:none;min-width:0;height:36px;font-size:13px}
+.mrec{margin:10px 4px 0;padding:14px;border-radius:10px;background:#211F3B;border:1px solid var(--bd2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.mrec .big{font-size:64px;font-weight:700;line-height:.95;color:var(--gold)}
+.mrec .lead{font-size:15px;font-weight:700;margin-top:6px;line-height:1.3}
+.mrec p{margin:6px 0 0;font-size:13px;line-height:1.5}
+.mrec .ask{margin-top:10px;padding-top:8px;border-top:1px solid var(--bd2);font-size:13px;font-weight:700;color:var(--gold)}
+.mrec .ask span{display:block;font-weight:400;color:var(--mut);margin-top:2px}
+.mban{width:100%;height:210px;display:block}
+.mtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 4px 0}
+.mtiles .tile .td{font-size:11px;font-weight:500;margin-top:1px}
+.td.up{color:var(--grnt)}.td.dn{color:var(--outtx)}
+.mine{margin:10px 4px 0}
+.mine .row2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.mine .tile .tv{font-size:15px}
+.mine ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:4px 4px 0}
+.mg{border-top:2px solid var(--gold);padding-top:6px;margin-top:12px}
+.mg h4{margin:0;font-size:14px;color:var(--gold)}
+.mg .ms{font-size:11px;color:var(--dim);margin:1px 0 3px}
+.mf{font-size:12.5px;line-height:1.45;padding:4px 0;border-bottom:1px solid var(--bd)}
+.mf:last-child{border-bottom:none}
+.mf b{font-weight:700}.mf.myf{background:var(--me);border-radius:6px;padding:4px 6px}.mf.myf b{color:var(--gold)}
+.hr24{display:block;width:100%;height:26px;margin-top:3px}
+.mtab{table-layout:auto;font-size:12px}
+.mtab th,.mtab td{padding:4px 5px;white-space:nowrap;text-align:right}
+.mtab th:first-child,.mtab td:first-child{text-align:left}
+.mtab th{color:var(--mut);font-weight:500;cursor:pointer;user-select:none}
+.mtab th[aria-sort=descending]::after{content:" \25BE"}.mtab th[aria-sort=ascending]::after{content:" \25B4"}
+.mtab td small{display:block;color:var(--dim);font-size:10px}
+@media (max-width:600px){.mrec{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr}.mtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.mine .row2{grid-template-columns:repeat(2,minmax(0,1fr))}.mrec .big{font-size:54px}}
+.mctl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 4px 0}
+.mctl select{flex:1 1 140px;min-width:0;height:40px;font-size:13px}
+.mctl select:disabled{opacity:.5}
+.mbars{margin:8px 0 0}
+.mbr{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:2px 10px;align-items:center;margin:7px 0}
+.mbr .ml{font-size:12px;color:var(--mut)}
+.mbt{display:grid;grid-template-columns:minmax(0,1fr) 5.8em;gap:6px;align-items:center;font-size:11px;color:var(--mut)}
+.mbt i{display:block;height:9px;border-radius:5px;background:var(--bd)}
+.mbt i b{display:block;height:100%;border-radius:5px}
+.mkey{display:flex;gap:14px;font-size:11px;color:var(--mut);margin:4px 4px 0}
+.mkey span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.mcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:0 4px}
+.mlist{margin-top:6px}
+.mlist .tr{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:7px 0;border-bottom:1px solid var(--bd)}
+.mlist .tr:last-child{border-bottom:none}
+.mlist .tl2{font-size:11px;color:var(--mut)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rk{font-size:12px;line-height:1.7;margin:8px 4px 0}
+.rk b{color:var(--gold)}
+@media (max-width:600px){.mcols{grid-template-columns:1fr}.mbr{grid-template-columns:1fr}}
+@media (max-width:420px){.tabs .tab{padding:0 7px;font-size:13px}}
+.mhero{display:flex;gap:12px;align-items:center;margin:12px 4px 0;padding:12px 14px;border-radius:12px;background:linear-gradient(100deg,#5A1E28 0%,#3A1D33 45%,#211F3B 100%);border:1px solid #6A2E3A}
+.mlogo{flex:none;width:58px;height:58px;display:flex;align-items:center;justify-content:center}
+.mlogo img{width:58px;height:58px;object-fit:contain;border-radius:10px}
+.mlogo svg{width:46px;height:54px}
+.mt1{font-size:19px;font-weight:700;color:var(--gold);line-height:1.2}
+.mt2{font-size:12.5px;color:var(--tx);margin-top:2px}
+.mt3{font-size:11px;color:var(--mut);margin-top:2px}
+.mpod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 4px 0}
+.mpb{padding:8px 10px;border-radius:8px;background:var(--field)}
+.mpr{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12.5px;padding:3px 0}
+.mpr i{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700;color:#17162A}
+.mpr .lnk{color:var(--tx);text-decoration:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.mpr .lnk:hover{text-decoration:underline}
+.mpr span{color:var(--mut);font-size:11.5px;white-space:nowrap}
+.mpr.myrow .lnk{color:var(--gold)}
+.mtab .lnk{color:var(--tx);text-decoration:none;font-weight:500}.mtab .lnk:hover{text-decoration:underline}
+.mtab i.up,.mtab i.dn{font-style:normal;font-size:8px;margin-left:3px;vertical-align:1px}
+.mtab i.up{color:var(--grnt)}.mtab i.dn{color:var(--outtx)}
+tr.pick td{background:#2E2A1A}
+.mshare{margin:12px 4px 0;font-size:12px}
+@media (max-width:600px){.mpod{grid-template-columns:repeat(2,minmax(0,1fr))}.mhero{padding:10px}.mt1{font-size:16px}.mlogo,.mlogo img{width:46px;height:46px}}
+.mbadges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mbadge{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px 3px 4px;border-radius:999px;background:var(--field);border:1px solid var(--bd2);white-space:nowrap}
+.mbadge i{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700}
+.mrec>div:last-child{display:flex;align-items:center}
 @media (max-width:480px){.tgrid:not(.tbest){grid-template-columns:max-content 1fr}.tgrid:not(.tbest) .gl{grid-column:1/-1;margin-bottom:-3px}.tbest{grid-template-columns:max-content 1fr;gap:3px 8px}.tbest .gs{grid-column:2;font-size:12px;margin-bottom:4px}.cgrid{grid-template-columns:1fr}.ag{grid-template-columns:max-content 1fr}.ag .gs{grid-column:2;margin-bottom:4px}.wrap{padding:8px 4px 16px}.card{padding:12px 4px;border-radius:12px}th.d{width:35px}#sig table th:last-child,#sig table td:last-child{width:28px}h1{font-size:18px}.nav{flex-wrap:nowrap;flex:none}.nav button{height:34px}.nav button[aria-label]{width:32px}#cur{padding:0 8px;font-size:12px}#sig table th:first-child,#sig table td:first-child{width:auto;padding-left:4px}.c{width:28px;height:26px}.cnt{padding:1px 2px}.top{flex-wrap:nowrap;align-items:flex-start}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:0 10px}}
 </style>
 </head>
@@ -173,6 +251,7 @@ th.d{width:52px}
     <button class="tab" role="tab" id="t-res" data-tab="res" aria-controls="res">Results</button>
     <button class="tab" role="tab" id="t-rec" data-tab="rec" aria-controls="rec">Recommendations</button>
     <button class="tab" role="tab" id="t-sig" data-tab="sig" aria-controls="sig">Schedule <span class="badge" id="sigbadge" style="display:none"></span></button>
+    <button class="tab" role="tab" id="t-mon" data-tab="mon" aria-controls="mon">Monthly</button>
   </div>
 
   <div class="pane" id="res" role="tabpanel" aria-labelledby="t-res">
@@ -195,6 +274,10 @@ th.d{width:52px}
     <table><thead id="hd"></thead><tbody id="bd"></tbody></table>
     <div class="notes" id="notes"></div>
     <details id="mapbox" style="display:none"><summary id="mapsum">Current map</summary><div class="map" id="map"></div></details>
+  </div>
+
+  <div class="pane" id="mon" role="tabpanel" aria-labelledby="t-mon" hidden>
+    <div id="monbody"><p class="k" style="margin:12px 4px">Loading…</p></div>
   </div>
 
   <div class="ver" id="ver"></div>
@@ -229,10 +312,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'a';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule)
+var UI_BUILD = 'd';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
-var TAB = ({ res: 1, rec: 1, sig: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
+var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
 var SEL = /^\d{4}-\d{2}-\d{2}$/.test(Q.get('d') || '') ? Q.get('d') : '';   // selected war day (date) on the Results tab
 var IC = {
   sig: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F0C46A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>',
@@ -339,7 +422,7 @@ function got(s, stale) {
 // ---------- tabs ----------
 function setTab(t, push) {
   TAB = t;
-  ['res', 'rec', 'sig'].forEach(function (k) {
+  ['res', 'rec', 'sig', 'mon'].forEach(function (k) {
     $(k).hidden = k !== t;
     $('t-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false');
     $('t-' + k).tabIndex = k === t ? 0 : -1;
@@ -354,15 +437,18 @@ function setUrl() {
     var q = [];
     if (TAB !== 'res') q.push('tab=' + TAB);
     if (TAB === 'res' && SEL) q.push('d=' + SEL);
+    if (TAB === 'mon' && MV !== 'hi') q.push('v=' + MV);
+    if (TAB === 'mon' && /^\d+$/.test(MW)) q.push('p=' + MW);
+    if (TAB === 'mon' && MONSEL) q.push('m=' + MONSEL);
     history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : ''));
   } catch (e) {}
 }
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
   b.addEventListener('click', function () { setTab(b.dataset.tab, true); });
   b.addEventListener('keydown', function (e) {
-    var order = ['res', 'rec', 'sig'], i = order.indexOf(b.dataset.tab);
+    var order = ['res', 'rec', 'sig', 'mon'], i = order.indexOf(b.dataset.tab);
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      var n = order[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3];
+      var n = order[(i + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
       setTab(n, true); $('t-' + n).focus(); e.preventDefault();
     }
   });
@@ -375,10 +461,284 @@ function render() {
   renderBest();
   renderEnemy();
   renderAtk();
+  renderMon();
   var hasAtk = $('enemybox').style.display !== 'none' || $('atkbox').style.display !== 'none';
   $('noatk').style.display = hasAtk ? 'none' : '';
   $('pickhint').style.display = me ? 'none' : '';
   setTab(TAB, false);
+}
+
+// ---------- Monthly tab ----------
+// View picker (Highlights / Fun facts / Wars / Teams / Members), Everyone or Just me, and a group picker on Fun facts.
+var MON = null, MONSEL = /^\d{4}-\d{2}$/.test(Q.get('m') || '') ? Q.get('m') : '', MSORT = { k: 'gw', d: -1 };
+var MVIEWS = [['hi', 'Highlights'], ['ff', 'Fun facts'], ['war', 'Wars'], ['tm', 'Teams'], ['mem', 'Members']];
+var MV = (function (v) { return MVIEWS.some(function (x) { return x[0] === v; }) ? v : 'hi'; })(Q.get('v') || ls.get('gw_mon_v'));
+var MW = /^\d+$/.test(Q.get('p') || '') ? Q.get('p') : ls.get('gw_mon_w') === 'me' ? 'me' : 'all', MG = 'all';
+// Two sources, merged by month: MONA = numbers and rule-picked facts MidAm's game sends to the back end by itself;
+// MONH = monthly.json next to this page, hand-written (record card and fact groups; a group here replaces the
+// rule-picked group with the same title, an empty one hides it). Either source alone still shows.
+var MONA = null, MONH = null, MONLEFT = 2;
+function monMerge() {
+  var by = {}, ids = [], MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  (MONA || []).forEach(function (m) { if (m && /^\d{4}-\d{2}$/.test(m.id || '') && !by[m.id]) { by[m.id] = Object.assign({}, m); ids.push(m.id); } });
+  (MONH || []).forEach(function (h) {
+    if (!h || !/^\d{4}-\d{2}$/.test(h.id || '')) return;
+    var a = by[h.id];
+    if (!a) { by[h.id] = Object.assign({}, h); ids.push(h.id); return; }
+    if (h.record) a.record = h.record;
+    if (Array.isArray(h.groups)) { var seen = {}; h.groups.forEach(function (g) { seen[g.t] = 1; }); a.groups = h.groups.concat((a.groups || []).filter(function (g) { return !seen[g.t]; })); }
+  });
+  var out = ids.sort().reverse().map(function (id) {
+    var m = by[id];
+    if (!m.title) m.title = MN[+id.slice(5) - 1] + ' ' + id.slice(0, 4);
+    if (!m.vs) m.vs = 'the month before';
+    m.groups = (m.groups || []).filter(function (g) { return g && g.t && Array.isArray(g.f) && g.f.length; });
+    return m;
+  });
+  if (out.length || MONLEFT <= 0) { MON = out; renderMon(); }
+}
+try { var MC = JSON.parse(ls.get('gw_mon_cache') || 'null'); if (Array.isArray(MC) && MC.length) { MONA = MC; setTimeout(monMerge, 0); } } catch (e) {}
+fetch(API_URL + '?api=monthly').then(function (r) { return r.json(); }).then(function (o) {
+  if (o && o.ok && Array.isArray(o.months)) { MONA = o.months; ls.set('gw_mon_cache', JSON.stringify(o.months)); }
+}).catch(function () {}).then(function () { MONLEFT--; monMerge(); });
+fetch('monthly.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) {
+  MONH = o && Array.isArray(o.months) ? o.months : [];
+}).catch(function () { MONH = []; }).then(function () { MONLEFT--; monMerge(); });
+function mbig(x) { return x >= 1e9 ? (x / 1e9).toFixed(2) + 'B' : x >= 1e8 ? Math.round(x / 1e6) + 'M' : x >= 1e6 ? (x / 1e6).toFixed(1) + 'M' : x >= 1e3 ? Math.round(x / 1e3) + 'K' : String(x); }
+function mwa(x, j) { return x && x[j + 1] ? x[j] + ' / ' + x[j + 1] : '–'; }
+function mord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+// local = true turns the GMT hours into the viewer's own clock (whole hours)
+function hr24(h, big, local) {
+  if (local) {
+    var off = Math.round(-new Date().getTimezoneOffset() / 60), t = [];
+    h.forEach(function (v, i) { t[((i + off) % 24 + 24) % 24] = v; });
+    h = t;
+  }
+  var mx = Math.max.apply(null, h) || 1, H = big ? 40 : 18;
+  return '<svg class="hr24" style="height:' + (big ? 48 : 26) + 'px" viewBox="0 0 240 ' + (H + 8) + '" preserveAspectRatio="none" aria-hidden="true">' + h.map(function (v, i) {
+    var ht = Math.max(1.5, H * v / mx);
+    return '<rect x="' + (i * 10 + 1) + '" y="' + (H + 1 - ht) + '" width="8" height="' + ht + '" fill="' + (v ? '#F0C46A' : '#3A3752') + '"><title>' + i + ':00' + (local ? '' : ' GMT') + ': ' + v + '</title></rect>';
+  }).join('') + (local ? [0, 6, 12, 18].map(function (x) { return '<text x="' + (x * 10 + 1) + '" y="' + (H + 8) + '" font-size="7" fill="#8F8A7C">' + x + ':00</text>'; }).join('')
+    : '<text x="0" y="' + (H + 8) + '" font-size="7" fill="#8F8A7C">0</text><text x="88" y="' + (H + 8) + '" font-size="7" fill="#8F8A7C">9</text><text x="196" y="' + (H + 8) + '" font-size="7" fill="#8F8A7C">20 GMT</text>') + '</svg>';
+}
+function banners(b) {
+  var W = 300, H = 210, top = 46, bot = 18, gap = 12, pad = 10, bw = (W - 2 * pad - gap * 4) / 4, x = pad, out = '';
+  out += '<rect x="4" y="' + (top - 10) + '" width="' + (W - 8) + '" height="5" rx="2.5" fill="#F0C46A"/>';
+  b.forEach(function (it, i) {
+    if (i === 2) x += gap;
+    var h = (H - top - bot) * it[2] / 100, tail = 12, c = i % 2 === 1 ? '#C9646C' : '#4F8BC4';
+    out += '<path d="M' + x + ' ' + top + 'H' + (x + bw) + 'V' + (top + h) + 'L' + (x + bw / 2) + ' ' + (top + h - tail) + 'L' + x + ' ' + (top + h) + 'Z" fill="' + c + '"/>' +
+      '<text x="' + (x + bw / 2) + '" y="' + (top + 15) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">' + esc(it[1]) + '</text>' +
+      '<text x="' + (x + bw / 2) + '" y="' + (top + h - tail - 6) + '" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">' + Math.round(it[2]) + '%</text>';
+    x += bw + gap;
+  });
+  out += '<text x="' + (pad + bw + gap / 2) + '" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#F0C46A">' + esc(b[0][0]) + '</text>';
+  out += '<text x="' + (W - pad - bw - gap / 2) + '" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#F0C46A">' + esc(b[2][0]) + '</text>';
+  out += '<text x="' + W / 2 + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" fill="#ABA698">Banner length = attack win rate</text>';
+  return '<svg class="mban" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(b.map(function (x) { return x[0] + ' ' + x[1] + ' ' + x[2] + '%'; }).join(', ')) + '">' + out + '</svg>';
+}
+// Oct vs Nov bar rows. rows: [label, old, new, fmt, max]
+function mbars(rows, vs, now) {
+  return '<div class="mbars">' + rows.map(function (r) {
+    var mx = r[4] || Math.max(r[1], r[2], 1) * 1.08, f = r[3] || String;
+    return '<div class="mbr"><div class="ml">' + esc(r[0]) + '</div><div>' +
+      '<div class="mbt"><i><b style="width:' + Math.min(100, 100 * r[1] / mx) + '%;background:#4F8BC4"></b></i><span>' + esc(vs) + ' ' + f(r[1]) + '</span></div>' +
+      '<div class="mbt"><i><b style="width:' + Math.min(100, 100 * r[2] / mx) + '%;background:#F0C46A"></b></i><span>' + esc(now) + ' ' + f(r[2]) + '</span></div></div></div>';
+  }).join('') + '</div>';
+}
+function warRows(n, o) {
+  n = n || [0, 0, 0, 0]; o = o || [0, 0, 0, 0];
+  var pc = function (a, b) { return b ? 100 * a / b : 0; }, p1 = function (v) { return v.toFixed(1) + '%'; };
+  return [['Attacks', o[1], n[1]], ['Attack wins', o[0], n[0]], ['Win rate', pc(o[0], o[1]), pc(n[0], n[1]), p1, 100],
+    ['Enemy attacks on us', o[3], n[3]], ['Defences held', pc(o[2], o[3]), pc(n[2], n[3]), p1, 100]];
+}
+var MCREST = '<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" fill="#F0C46A"/><path d="M20 2 L37 8 V22 C37 33 29 40 20 44 Z" fill="#000" opacity=".18"/><path d="M20 11 l3 7 7 .6-5.4 4.6 1.7 7-6.3-3.8-6.3 3.8 1.7-7L10 18.6l7-.6z" fill="#fff" opacity=".92"/></svg>';
+// Top 3 boards (praise only). Click a name to open that member.
+var MBOARDS = (function () {
+  var defs = function (r) { var a = r.gw || [0, 0, 0, 0], b = r.cow || [0, 0, 0, 0]; return a[2] + b[2]; };
+  var ups = function (r) { return r.x ? (r.x.gwUp || 0) + (r.x.cowUp || 0) : 0; };
+  var fin = function (r) { return r.x ? (r.x.gwFin || 0) + (r.x.cowFin || 0) : 0; };
+  return [
+    ['Most Guild War wins', function (r) { return r.gw ? r.gw[0] : 0; }, function (r) { return r.gw[0] + ' of ' + r.gw[1]; }, 'Guild War wins'],
+    ['Most CoW wins', function (r) { return r.cow ? r.cow[0] : 0; }, function (r) { return r.cow[0] + ' of ' + r.cow[1]; }, 'CoW wins'],
+    ['Most defences held', defs, function (r) { return defs(r) + ' held'; }, 'defences held'],
+    ['Most boss damage', function (r) { return r.b ? r.b[1] : 0; }, function (r) { return mbig(r.b[1]); }, 'boss damage'],
+    ['Most power gained', function (r) { return r.p || 0; }, function (r) { return '+' + mbig(r.p); }, 'power gained'],
+    ['Most upsets', ups, function (r) { return ups(r) + ' upsets'; }, 'upsets'],
+    ['Most finishes', fin, function (r) { return fin(r) + ' finishes'; }, 'finishes'],
+    ['Most weekly activity', function (r) { return r.wk ? r.wk[0] : 0; }, function (r) { return mbig(r.wk[0]); }, 'weekly activity'],
+    ['Biggest best boss hit', function (r) { return r.b ? r.b[2] : 0; }, function (r) { return mbig(r.b[2]); }, 'best boss hit']
+  ];
+})();
+var MMEDAL = ['#F0C46A', '#C9CED6', '#C98B5A'];
+// A member's top-5 placings across the boards, best first: [place, label]
+function mplaces(mem, r) {
+  return MBOARDS.map(function (b) {
+    var v = b[1](r);
+    return v > 0 ? [mem.filter(function (o) { return b[1](o) > v; }).length + 1, b[3]] : null;
+  }).filter(function (x) { return x && x[0] <= 5; }).sort(function (a, b) { return a[0] - b[0]; });
+}
+function podium(mem, viewer) {
+  var boards = MBOARDS.slice(0, 6);
+  var medal = MMEDAL;
+  return '<div class="sec" style="margin:14px 4px 0;font-size:14px">Top 3</div><div class="mpod">' + boards.map(function (b) {
+    var top = mem.filter(function (r) { return b[1](r) > 0; }).sort(function (x, y) { return b[1](y) - b[1](x); }).slice(0, 3);
+    return '<div class="mpb"><div class="tl">' + b[0] + '</div>' + top.map(function (r, i) {
+      return '<div class="mpr' + (viewer && r.id === viewer.id ? ' myrow' : '') + '"><i style="background:' + medal[i] + '">' + (i + 1) + '</i><button class="lnk mpick" data-id="' + esc(r.id) + '">' + esc(r.n) + '</button><span>' + b[2](r) + '</span></div>';
+    }).join('') + '</div>';
+  }).join('') + '</div>';
+}
+function renderMon() {
+  var box = $('monbody');
+  if (!box) return;
+  if (MON === null) { box.innerHTML = '<p class="k" style="margin:12px 4px">Loading…</p>'; return; }
+  if (!MON.length) { box.innerHTML = '<p class="k" style="margin:12px 4px">No monthly report yet. MidAm posts one after each month ends.</p>'; return; }
+  var M = MON.filter(function (m) { return m.id === MONSEL; })[0] || MON[0], mem = M.members || [];
+  var uid = me || ls.get('gw_me_id'), byId = function (id) { return mem.filter(function (r) { return r.id === id; })[0]; }, viewer = byId(uid);
+  var P = MW === 'me' ? viewer : MW !== 'all' ? byId(MW) : null, my = P || viewer, isMe = P && P === viewer;
+  var you = function (a, b) { return isMe ? a : b.replace('@', esc(P.n)); };
+  var JM = !!P, now = M.title.split(' ')[0].slice(0, 3), vs = (M.vs || '').slice(0, 3);
+  var mine = function (f) { return my && String(f[0]).split(' and ').indexOf(my.n) >= 0; };
+  var groups = M.groups || [];
+  // controls
+  var h = '<div class="mhero"><span class="mlogo"><img src="banner.png" alt="Welcome banner" onerror="this.parentNode.innerHTML=MCREST"></span><div><div class="mt1">Welcome &#183; ' + esc(M.title) + '</div>' +
+    '<div class="mt2">Guild War, Clash of Worlds and Asgard, compared with ' + esc(M.vs) + '</div><div class="mt3">Server 244 &#183; made by MidAm Fighters</div></div></div><div class="mctl">' +
+    '<select id="mview" aria-label="Show">' + MVIEWS.map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === MV ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select>' +
+    '<select id="mwho" aria-label="Whose data"><option value="all">Everyone</option>' + (viewer ? '<option value="me"' + (MW === 'me' ? ' selected' : '') + '>Just me</option>' : '') +
+      '<optgroup label="Members">' + mem.slice().sort(function (a, b) { return a.n.localeCompare(b.n); }).map(function (r) { return '<option value="' + esc(r.id) + '"' + (MW === r.id ? ' selected' : '') + '>' + esc(r.n) + '</option>'; }).join('') + '</optgroup></select>' +
+    (MV === 'ff' && !JM ? '<select id="mgrp" aria-label="Fact group"><option value="all">All groups</option>' + groups.map(function (g, i) { return '<option value="' + i + '"' + (String(i) === MG ? ' selected' : '') + '>' + esc(g.t) + '</option>'; }).join('') + '</select>' : '') +
+    (MON.length > 1 ? '<select id="msel" aria-label="Month">' + MON.map(function (m) { return '<option value="' + esc(m.id) + '"' + (m === M ? ' selected' : '') + '>' + esc(m.title) + '</option>'; }).join('') + '</select>' : '') + '</div>';
+  var tile = function (lab, val, sub) { return '<div class="tile"><div class="tl">' + lab + '</div><div class="tv">' + val + '</div>' + (sub ? '<div class="tl">' + sub + '</div>' : '') + '</div>'; };
+  var myFacts = function () {
+    var out = [];
+    groups.forEach(function (g) { g.f.forEach(function (f) { if (mine(f)) out.push('<li><span class="lab">' + esc(g.t) + ':</span> ' + esc(f[1]) + '</li>'); }); });
+    return out;
+  };
+  var defs = function (r, o) { var a = (r && r[o ? 'gwO' : 'gw']) || [0, 0, 0, 0], b = (r && r[o ? 'cowO' : 'cow']) || [0, 0, 0, 0]; return a[3] + b[3] ? (a[2] + b[2]) + ' of ' + (a[3] + b[3]) : '–'; };
+
+  if (MV === 'hi') {
+    if (!JM) {
+      var R = M.record;
+      if (R) h += '<div class="mrec"><div><div class="big">' + esc(R.big) + '</div><div class="lead">' + esc(R.lead) + '</div>' +
+        (R.body || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
+        (R.ask ? '<div class="ask">' + esc(R.ask) + '<span>' + esc(R.askText || '') + '</span></div>' : '') + '</div><div>' + (M.banners ? banners(M.banners) : '') + '</div></div>';
+      h += '<div class="mtiles">' + (M.kpis || []).map(function (k) {
+        return '<div class="tile"><div class="tl">' + esc(k.l) + '</div><div class="tv">' + esc(k.v) + '</div><div class="td ' + (k.up ? 'up' : 'dn') + '">' + esc(k.d) + '</div><div class="tl">' + esc(k.s) + '</div></div>';
+      }).join('') + '</div>';
+      h += podium(mem, viewer);
+      h += viewer ? '<div class="notes">Choose <b>Just me</b> to see your own ' + esc(M.title.split(' ')[0]) + ', or pick any member.</div>' : '<div class="notes">Pick your name above to see your own month, or pick any member in the second list.</div>';
+    } else {
+      var x = my.x || {}, F = myFacts();
+      h += '<div class="defbox mine"><h3>' + esc(my.n) + ' in ' + esc(M.title.split(' ')[0]) + '</h3>' + (function () {
+        var pl = mplaces(mem, my);
+        return pl.length ? '<div class="k" style="font-size:11px;margin-top:6px">Guild placings, top 5</div><div class="mbadges" style="margin-top:4px">' + pl.map(function (p) { return '<span class="mbadge" title="' + mord(p[0]) + ' in the guild for ' + p[1] + '"><i style="background:' + (MMEDAL[p[0] - 1] || '#3A3752') + ';color:' + (p[0] <= 3 ? '#17162A' : '#ECE8DD') + '">' + p[0] + '</i>' + p[1].charAt(0).toUpperCase() + p[1].slice(1) + '</span>'; }).join('') + '</div>' : '';
+      })() + '<div class="row2">' +
+        tile('Guild War wins', mwa(my.gw, 0), vs + ': ' + mwa(my.gwO, 0)) + tile('CoW wins', mwa(my.cow, 0), vs + ': ' + mwa(my.cowO, 0)) +
+        tile('Defences held', defs(my), vs + ': ' + defs(my, 1)) + tile('Boss damage', my.b ? mbig(my.b[1]) : '–', vs + ': ' + (my.bO ? mbig(my.bO[1]) : '–')) +
+        tile('Best boss hit', my.b ? mbig(my.b[2]) : '–', vs + ': ' + (my.bO ? mbig(my.bO[2]) : '–')) + tile('Power gained', my.p ? '+' + mbig(my.p) : '–', vs + ': ' + (my.pO ? '+' + mbig(my.pO) : '–')) +
+        tile('Chat messages', my.c || 0, vs + ': ' + (my.cO || 0)) + tile('Weekly activity', my.wk ? mbig(my.wk[0]) : '–', my.wk ? mbig(my.wk[1]) + ' titanite' : '') + '</div>';
+      var hl = [];
+      var two = function (a, b) { return [my.gw ? (a || 0) + ' <small>GW</small>' : '', my.cow ? (b || 0) + ' <small>CoW</small>' : ''].filter(Boolean).join(' · '); };
+      if (x.gwStreak || x.cowStreak) hl.push(tile('Longest win run', two(x.gwStreak, x.cowStreak)));
+      if (x.gwUp || x.cowUp) hl.push(tile('Upsets', two(x.gwUp, x.cowUp), 'beat a stronger full-health defence'));
+      if (x.gwBuzz) hl.push(tile('Buzzer-beaters', x.gwBuzz, 'GW wins in the last 30 min'));
+      if (x.gwSet || x.cowSet || x.gwFin || x.cowFin) hl.push(tile('Setups / finishes', ((x.gwSet || 0) + (x.cowSet || 0)) + ' / ' + ((x.gwFin || 0) + (x.cowFin || 0))));
+      var wall = [x.gwWall, x.cowWall].filter(Boolean).sort(function (a, b) { return b[0] - a[0]; })[0];
+      if (wall) hl.push(tile('Best wall', wall[0] + ' <small>attack' + (wall[0] === 1 ? '' : 's') + ' held</small>', wall[1] ? 'never broken' : 'before it fell'));
+      if (x.gwOpen || x.cowOpen) hl.push(tile('Opened the day', two(x.gwOpen, x.cowOpen)));
+      if (x.gwRev || x.cowRev) hl.push(tile('Revenge wins', (x.gwRev || 0) + (x.cowRev || 0), 'beat a player who had beaten them before'));
+      if (hl.length) h += '<div class="row2" style="margin-top:8px">' + hl.join('') + '</div>';
+      if (my.pw) h += '<div class="dl" style="margin-top:10px"><span class="k">Biggest power gains:</span> ' + my.pw.up.map(function (u) { return esc(u[0]) + ' ' + mbig(u[1]) + ' → ' + mbig(u[2]); }).join(', ') +
+        (my.pw.new.length ? '<br><span class="k">New in war:</span> ' + my.pw.new.map(function (u) { return esc(u[0]) + ' (' + mbig(u[1]) + ')'; }).join(', ') : '') + '</div>';
+      h += F.length ? '<div class="sec" style="margin:12px 0 0;font-size:13px">' + you('Your fun facts', 'Fun facts') + '</div><ul>' + F.join('') + '</ul>' : '<div class="k" style="margin-top:10px;font-size:12px">' + you('No fun fact for you this month. There\'s always next month.', 'No fun fact names @ this month.') + '</div>';
+      h += '</div>';
+    }
+  } else if (MV === 'ff') {
+    if (JM) {
+      var F2 = myFacts();
+      h += F2.length ? '<div class="defbox mine"><h3>Fun facts about ' + esc(my.n) + '</h3><ul>' + F2.join('') + '</ul></div>' : '<div class="notes">' + you('No fun fact names you this month.', 'No fun fact names @ this month.') + ' Switch to Everyone to see them all.</div>';
+    } else {
+      var show = MG === 'all' ? groups : groups.filter(function (g, i) { return String(i) === MG; });
+      h += '<div class="mgrid"' + (show.length === 1 ? ' style="grid-template-columns:1fr"' : '') + '>' + show.map(function (g) {
+        return '<div class="mg"><h4>' + esc(g.t) + '</h4><div class="ms">' + esc(g.s || '') + '</div>' + g.f.map(function (f) {
+          return '<div class="mf' + (mine(f) ? ' myf' : '') + '"><b>' + esc(f[0]) + '</b>: ' + esc(f[1]) + (Array.isArray(f[2]) && f[2].length === 24 ? hr24(f[2].map(Number), show.length === 1) : '') + '</div>';
+        }).join('') + '</div>';
+      }).join('') + '</div>';
+    }
+  } else if (MV === 'war') {
+    var sum = function (k) { var t = [0, 0, 0, 0]; mem.forEach(function (r) { if (r[k]) for (var i = 0; i < 4; i++) t[i] += r[k][i]; }); return t; };
+    var hsum = function (k) { var t = []; for (var i = 0; i < 24; i++) t.push(0); mem.forEach(function (r) { ((r.h || {})[k] || []).forEach(function (v, i) { t[i] += v; }); }); return t; };
+    var src = JM ? my : null;
+    var spl = JM ? (my.sp || {}) : null, gsp = (M.split || {}).N || {};
+    h += '<div class="mkey"><span style="--c:#4F8BC4">' + esc(M.vs) + '</span><span style="--c:#F0C46A">' + esc(M.title.split(' ')[0]) + '</span></div><div class="mcols">' +
+      [['gw', 'Guild War'], ['cow', 'Clash of Worlds']].map(function (md) {
+        var n = JM ? src[md[0]] : sum(md[0]), o = JM ? src[md[0] + 'O'] : sum(md[0] + 'O'), hrs = JM ? (my.h || {})[md[0]] : hsum(md[0]);
+        var s = JM ? spl[md[0]] : null, gs = gsp[md[0]];
+        var split = s ? 'Heroes won ' + s[0][1] + ' of ' + s[0][0] + ', titans ' + s[1][1] + ' of ' + s[1][0] + '.' : gs ? 'Heroes won ' + gs[1] + ' of ' + gs[0] + ', titans ' + gs[3] + ' of ' + gs[2] + '.' : '';
+        return '<div class="mg"><h4>' + md[1] + (JM ? ' · ' + esc(my.n) : '') + '</h4>' + (n || o ? mbars(warRows(n, o), vs, now) : '<div class="k" style="font-size:12px;margin-top:6px">No ' + md[1] + ' records this month or last.</div>') +
+          (split ? '<div class="k" style="font-size:12px">' + split + '</div>' : '') +
+          (hrs && hrs.some(Number) ? '<div class="k" style="font-size:12px;margin-top:8px">' + (JM ? you('When you attacked', 'When @ attacked') : 'When the guild attacked') + ' (hour of day, your time)</div>' + hr24(hrs, true, true) : '') + '</div>';
+      }).join('') + '</div>';
+  } else if (MV === 'tm') {
+    var T = M.teams || {}, list = JM ? (my.t || []).map(function (t) { return [t[0] === 'GW' ? 'Guild War' : 'Clash of Worlds', t[1], t[2], t[3], t[4]]; }) : (T.list || []);
+    var blocks = {};
+    list.forEach(function (t) { var k = t[0] + ' · ' + (t[1] === 'h' ? 'Heroes' : 'Titans'); (blocks[k] = blocks[k] || []).push(t); });
+    var keys = Object.keys(blocks);
+    h += keys.length ? '<div class="mcols">' + keys.map(function (k) {
+      return '<div class="mg"><h4>' + esc(k) + '</h4><div class="mlist">' + blocks[k].map(function (t) {
+        return '<div class="tr"><div class="tl2">' + esc(t[2]) + ' · ' + esc(t[4]) + '</div><div>' + teamHtml(t[3]) + '</div></div>';
+      }).join('') + '</div></div>';
+    }).join('') + '</div>' : '<div class="notes">No team records' + (JM ? ' for ' + esc(my.n) : '') + ' this month.</div>';
+    var duos = (T.duos || []).filter(function (d) { return !JM || d[0] === my.n || d[1] === my.n; });
+    if (duos.length) h += '<div class="mg" style="margin:12px 4px 0"><h4>Partners</h4><div class="ms">Failed attack set it up, teammate finished it</div><div class="chips2">' +
+      duos.map(function (d) { return '<span class="chip">' + esc(d[0]) + ' → ' + esc(d[1]) + ', ' + d[2] + '×</span>'; }).join('') + '</div></div>';
+    if (!JM && (T.shared || []).length) h += '<div class="mg" style="margin:12px 4px 0"><h4>Units nearly everyone used</h4><div class="chips2">' +
+      T.shared.map(function (u) { return '<span class="tm" title="' + esc(u[0] + ': ' + u[1] + ' members, ' + u[2] + ' uses') + '">' + unitHtml(u[0], false) + '</span> <span class="k" style="font-size:12px;margin-right:8px">' + u[1] + '</span>'; }).join('') + '</div></div>';
+  } else {
+    var val = { n: function (r) { return r.n.toLowerCase(); }, gw: function (r) { return r.gw ? r.gw[0] : -1; }, gwd: function (r) { return r.gw && r.gw[3] ? r.gw[2] : -1; },
+      cow: function (r) { return r.cow ? r.cow[0] : -1; }, cowd: function (r) { return r.cow && r.cow[3] ? r.cow[2] : -1; }, b: function (r) { return r.b ? r.b[1] : -1; }, p: function (r) { return r.p || 0; } };
+    var cols = [['n', 'Member'], ['gw', 'GW wins'], ['gwd', 'GW def held'], ['cow', 'CoW wins'], ['cowd', 'CoW def held'], ['b', 'Boss'], ['p', 'Power +']];
+    if (JM) {
+      var rk = cols.slice(1).map(function (c) {
+        var have = mem.filter(function (r) { return val[c[0]](r) > 0; }), v = val[c[0]](my);
+        if (v <= 0) return '';
+        var place = have.filter(function (r) { return val[c[0]](r) > v; }).length + 1;
+        return c[1] + ': <b>' + mord(place) + '</b> of ' + have.length;
+      }).filter(Boolean);
+      h += '<div class="rk">' + (rk.length ? esc(my.n) + ' ranks ' + rk.join(' · ') : 'No ranked numbers for ' + esc(my.n) + ' this month.') + '</div>';
+    }
+    var rows = mem.slice().sort(function (a, b) { var p = val[MSORT.k](a), q = val[MSORT.k](b); return (p > q ? 1 : p < q ? -1 : 0) * MSORT.d; });
+    var cell = function (n, o) { return '<td>' + n + '<small>' + o + '</small></td>'; };
+    h += '<div style="overflow-x:auto;margin:8px 4px 0"><table class="mtab"><thead><tr>' +
+      cols.map(function (c) { return '<th data-k="' + c[0] + '" tabindex="0" aria-sort="' + (MSORT.k === c[0] ? (MSORT.d < 0 ? 'descending' : 'ascending') : 'none') + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) {
+        var ar = function (a, b) { return a == null || b == null || a === b ? '' : a > b ? '<i class="up">&#9650;</i>' : '<i class="dn">&#9660;</i>'; };
+        var g = function (x, j) { return x ? x[j] : null; };
+        return '<tr data-id="' + esc(r.id) + '" class="' + (r.id === uid ? 'me' : '') + (P && r.id === P.id ? ' pick' : '') + '"><td><button class="lnk mpick" data-id="' + esc(r.id) + '">' + esc(r.n) + '</button></td>' +
+          cell(mwa(r.gw, 0) + ar(g(r.gw, 0), g(r.gwO, 0)), mwa(r.gwO, 0)) + cell(mwa(r.gw, 2) + ar(g(r.gw, 2), g(r.gwO, 2)), mwa(r.gwO, 2)) +
+          cell(mwa(r.cow, 0) + ar(g(r.cow, 0), g(r.cowO, 0)), mwa(r.cowO, 0)) + cell(mwa(r.cow, 2) + ar(g(r.cow, 2), g(r.cowO, 2)), mwa(r.cowO, 2)) +
+          cell((r.b ? mbig(r.b[1]) : '–') + ar(g(r.b, 1), g(r.bO, 1)), r.bO ? mbig(r.bO[1]) : '–') + cell(r.p ? '+' + mbig(r.p) : '–', r.pO ? '+' + mbig(r.pO) : '–') + '</tr>';
+      }).join('') + '</tbody></table></div><div class="k" style="font-size:11px;margin:4px 4px 0">Wins of attacks and defences held of attacks faced. The small line under each figure is ' + esc(M.vs) + ', and the arrows compare with it. Click a column to sort, or a name to open that member.</div>';
+  }
+  h += '<div class="mshare"><button id="mcopy" class="lnk">Copy a link to this view</button> <span id="mcopied" class="k"></span></div>';
+  if (M.notes) h += '<div class="k" style="font-size:11px;margin:12px 4px 0">' + esc(M.notes) + ' Upset: beat a stronger defence at full health. Finish: won on a defence a teammate wore down. × is defence power over attack power.</div>';
+  box.innerHTML = h;
+  var on = function (id, f) { var el = $(id); if (el) el.onchange = f; };
+  on('mview', function () { MV = this.value; ls.set('gw_mon_v', MV); renderMon(); setUrl(); });
+  on('mwho', function () { MW = this.value; if (MW === 'all' || MW === 'me') ls.set('gw_mon_w', MW); renderMon(); setUrl(); });
+  Array.prototype.forEach.call(box.querySelectorAll('.mpick'), function (b) { b.onclick = function () { MW = b.dataset.id === uid ? 'me' : b.dataset.id; MV = 'hi'; renderMon(); setUrl(); box.scrollIntoView({ block: 'start' }); }; });
+  var cp = $('mcopy');
+  if (cp) cp.onclick = function () {
+    var url = location.href, ok = function () { $('mcopied').textContent = 'Copied.'; }, bad = function () { $('mcopied').textContent = url; };
+    try { navigator.clipboard.writeText(url).then(ok, bad); } catch (e) { bad(); }
+  };
+  on('mgrp', function () { MG = this.value; renderMon(); });
+  on('msel', function () { MONSEL = this.value; renderMon(); setUrl(); });
+  Array.prototype.forEach.call(box.querySelectorAll('.mtab th'), function (th) {
+    var go = function () { if (MSORT.k === th.dataset.k) MSORT.d = -MSORT.d; else { MSORT.k = th.dataset.k; MSORT.d = th.dataset.k === 'n' ? 1 : -1; } renderMon(); };
+    th.onclick = go;
+    th.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+  });
 }
 
 // ---------- Schedule tab ----------
@@ -653,10 +1013,13 @@ function renderAtk() {
   if (!a || (!(a.hero || []).length && !(a.titan || []).length)) { box.style.display = 'none'; return; }
   var myPow = me && (S.power || {})[me];
   var rows = function (arr, title, pi) {
+    // Teams this member has the units for come first (can: 2 = at a power that has won with it, 1 = units only).
+    var canOf = function (x) { return me && x.can ? (x.can[me] || 0) : 0; };
+    arr = arr.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return (canOf(b[0]) - canOf(a[0])) || (a[1] - b[1]); }).map(function (a) { return a[0]; });
     return '<div class="gl" style="grid-column:1/-1;margin-top:6px">' + title + '</div>' + arr.map(function (x, i) {
-      var near = myPow && myPow[pi] && x.p && x.p <= myPow[pi] * 1.05;
+      var can = canOf(x), near = !x.can && myPow && myPow[pi] && x.p && x.p <= myPow[pi] * 1.05;
       return '<div class="gl">' + (i + 1) + '.</div><div>' + teamHtml(x.u) + '</div><div class="gs"><span class="hold" style="color:var(--grnt)">' + Math.round(x.w * 100 / x.n) + '%</span> <span class="k">won ' + x.w + ' of ' + x.n +
-        (x.b > 1 ? ', beat ' + x.b + ' lineups' : '') + (x.p ? ', from ' + pfmt(x.p) : '') + '</span>' + (near ? '<span class="near">near your power</span>' : '') +
+        (x.b > 1 ? ', beat ' + x.b + ' lineups' : '') + (x.p ? ', from ' + pfmt(x.p) : '') + '</span>' + (can === 2 ? '<span class="you">you can field this</span>' : can === 1 ? '<span class="near">you have the units</span>' : '') + (near ? '<span class="near">near your power</span>' : '') +
         ((x.by || []).length ? '<br><span class="k">used by ' + esc(x.by.join(', ')) + '</span>' : '') + '</div>';
     }).join('');
   };
@@ -664,7 +1027,7 @@ function renderAtk() {
   if ((a.hero || []).length) h += rows(a.hero, 'Heroes', 0);
   if ((a.titan || []).length) h += rows(a.titan, 'Titans', 1);
   h += '</div><div class="k" style="margin-top:8px;font-size:11px">Attack teams with the best record against every wall they met in real GW and AoC fights over the last 60 days (5+ fights, full HP, attackers not much stronger than the wall). "From" is the lowest team power that won.' +
-    (myPow ? ' "Near your power" compares with your GW defense team power.' : '') + '</div>';
+    (me ? ' Teams you have all five units for come first: "you can field this" when your units are at a power that has won with it, "you have the units" when they are weaker.' : '') + '</div>';
   $('atkbody').innerHTML = h;
   box.style.display = '';
 }
@@ -687,16 +1050,18 @@ function renderDef() {
     if (walls.length) parts.push('<div class="dl"><span class="k">Your walls:</span> ' + walls.join(', ') + '</div>');
     var sg = (s.suggest || {})[me] || {};
     var myPow = (s.power || {})[me], g = '';
-    var near = function (r) { return r && r.bp ? '<br><span class="k">on ' + pfmt(r.bp) + (r.cap ? '–' + pfmt(r.cap) : '+') + ' walls</span>' : ''; };
+    var near = function (r) { return (r && r.bp ? '<br><span class="k">on ' + pfmt(r.bp) + (r.cap ? '–' + pfmt(r.cap) : '+') + ' walls</span>' : '') +
+      (r && r.e != null && r.n ? '<br><span class="k">an average lineup holds ' + (Math.round(r.e * 10) / 10) + ' of those ' + r.n + '</span>' : ''); };
     [['hero', 'Hero defense', 0], ['titan', 'Titan defense', 1]].forEach(function (k, idx) {
       var o = sg[k[0]], pw = myPow ? '<small>' + pfmt(myPow[k[2]]) + '</small>' : '';
       if (!o && !myPow) return;
       if (g) g += '<div class="sep"></div>';
       g += '<div class="gl">' + k[1] + pw + '</div>';
       if (!o || !o.cur) { g += '<div class="gs k">none on record</div><div></div>'; }
-      else g += '<div>' + teamHtml(o.cur.u) + '</div><div class="gs">' + holdTxt(o.cur.held, o.cur.n, o.cur.bp ? 4 : 5) + near(o.cur) + (o.sug ? '' : '<br><span class="k">no better lineup found</span>') + '</div>';
+      else g += '<div>' + teamHtml(o.cur.u) + '</div><div class="gs">' + holdTxt(o.cur.held, o.cur.n, o.cur.bp ? 4 : 5) + near(o.cur) + (o.sug || o.cur.n < (o.cur.bp ? 4 : 5) ? '' : '<br><span class="k">no better lineup found</span>') + '</div>';
       if (o && o.sug) {
-        g += '<div class="gl try">Try</div><div>' + teamHtml(o.sug.u) + '</div><div class="gs">' + holdTxt(o.sug.held, o.sug.n, 4) + near(o.sug) +
+        g += '<div class="gl try">' + (o.sug.noCmp ? 'Idea' : 'Try') + '</div><div>' + teamHtml(o.sug.u) + '</div><div class="gs">' + holdTxt(o.sug.held, o.sug.n, 4) + near(o.sug) +
+          (o.sug.noCmp ? '<br><span class="k">has held well at your level; yours has too few fights to compare</span>' : '') +
           (o.sug.weak ? '<br><span class="k">your units are a bit under the usual power for it</span>' : '') +
           (o.sug.noPet ? '<br><span class="k">pet not seen on you</span>' : '') + '</div>';
       }
@@ -706,7 +1071,7 @@ function renderDef() {
   box.style.display = parts.length ? '' : 'none';
   var full = me && ((s.suggest || {})[me] || {}).fullRoster;
   box.innerHTML = parts.length ? '<h3>Your defense</h3>' + parts.join('') +
-    (me && s.suggestAt && (s.suggest || {})[me] ? '<div class="k" style="margin-top:8px;font-size:11px">Suggestions come from real GW and AoC fights against attackers of similar power, counting walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights), using ' +
+    (me && s.suggestAt && (s.suggest || {})[me] ? '<div class="k" style="margin-top:8px;font-size:11px">Suggestions come from real GW and AoC fights against attackers of similar power, counting walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). A lineup is judged against what an average lineup would have held in the same fights, so holds against strong attackers count for more. Using ' +
       (full ? 'your full roster' : 'units you have been seen with') + '. Updated ' + esc(s.suggestAt) + '.</div>' : '') : '';
 }
 
