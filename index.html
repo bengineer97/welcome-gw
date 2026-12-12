@@ -107,6 +107,17 @@ th.d{width:52px}
 .tgrid .gl.try{color:var(--subtx)}
 .tgrid .gs{font-size:13px;line-height:1.4}
 .tgrid .sep{grid-column:1/-1;height:0;border-top:1px solid var(--bd);margin:2px 0}
+.tgrid .kh{grid-column:1/-1;color:var(--gold);font-weight:500;font-size:13px;margin-top:2px}
+.tgrid .kh .k{font-weight:400;font-size:12px}
+.big2{font-size:17px}
+.wsbar{display:inline-flex;width:84px;height:8px;border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:8px;background:var(--bd)}
+.wsbar i{display:block;height:100%}
+.dchip{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px}
+.dchip.up{background:var(--grn);color:var(--grnt)} .dchip.dn{background:var(--red);color:var(--redt)}
+details.more{grid-column:1/-1;margin:0 0 2px;font-size:12px}
+details.more summary{font-size:12px}
+details.how{margin:10px 0 0}
+@media (max-width:480px){#defbox .tgrid.tdef{grid-template-columns:minmax(0,1fr)}#defbox .tgrid.tdef .gl{grid-column:auto;margin:4px 0 -4px}#defbox .tgrid.tdef .gl small{display:inline;margin-left:6px}#defbox .tgrid.tdef .gs{grid-column:auto;margin-bottom:4px}}
 .cgrid{display:grid;grid-template-columns:max-content 1fr;gap:4px 10px;align-items:center;margin-top:3px}
 .cgrid .gs{font-size:12px;line-height:1.4}
 .ic{width:var(--ic);height:var(--ic);border-radius:7px;border:1px solid var(--bd2);background:var(--field);display:block;object-fit:contain}
@@ -312,7 +323,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'h';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm's game sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = Sim line under your lineups: wall sims from MidAm's game (ws))
+var UI_BUILD = 'i';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm's game sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = Sim line under your lineups: wall sims from MidAm's game (ws); 4.2i = compact Your defense: sim headline, hold bar, record details folded)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -1096,31 +1107,55 @@ function renderDef() {
     }
     function wsNote(o) {
       var any = o && ['hero', 'titan'].some(function (k) { var x = o[k]; return x && ((x.cur && x.cur.ws) || (x.sug && x.sug.ws)); });
-      return any ? ' Sim: your own units, simmed overnight by MidAm\'s game against the enemy teams that attacked our walls most over the last 14 days. The % is how often it should hold against them, checked against 208 real attacks on our walls; holds / toss-up / falls count those teams.' : '';
+      return any ? ' Sim: your own units, simmed overnight by MidAm\'s game against the enemy teams that attacked our walls most over the last 14 days. The big % is how often it should hold against them, checked against 208 real attacks on our walls. The bar shows how many of those teams it holds against (green), is a toss-up with (amber) or falls to (red), and the small +/- next to Try is the change from your current wall. Record = real fights on record; Record details has the rest.' : '';
     }
-    [['hero', 'Hero defense', 0], ['titan', 'Titan defense', 1]].forEach(function (k, idx) {
-      var o = sg[k[0]], pw = myPow ? '<small>' + pfmt(myPow[k[2]]) + '</small>' : '';
+    // Compact view (4.2i): one headline per lineup (the sim when there is one, else the record), a small
+    // hold / toss-up / fall bar, the record on one short line, and the full record notes under "Record details".
+    function wsBar(w) {
+      var t = (w[1] + w[2] + w[3]) || 1;
+      return '<span class="wsbar" title="Against our ' + w[4] + ' most common attackers: holds vs ' + w[1] + ', toss-up vs ' + w[2] + ', falls to ' + w[3] + '">' +
+        '<i style="width:' + (w[1] * 100 / t) + '%;background:#6FB04A"></i><i style="width:' + (w[2] * 100 / t) + '%;background:#D9A441"></i><i style="width:' + (w[3] * 100 / t) + '%;background:#C9646C"></i></span>';
+    }
+    function headTxt(r, min, base) {
+      var w = r && r.ws, gwBit = '';
+      if (r && Array.isArray(r.g)) gwBit = !r.g[1] ? 'no GW fights yet' : (r.g[1] < r.n ? 'GW ' + r.g[0] + ' of ' + r.g[1] : '');
+      if (!Array.isArray(w) || !w[4]) return holdTxt(r.held, r.n, min, v2 ? r.e : null) + (gwBit ? '<br><span class="k" style="font-size:12px">' + gwBit + '</span>' : '');
+      var c = w[0] >= 60 ? 'var(--grnt)' : w[0] >= 30 ? 'var(--ambt)' : 'var(--outtx)';
+      var d = base && Array.isArray(base.ws) && base.ws[4] ? w[0] - base.ws[0] : null;
+      var rec = r.n ? 'record ' + r.held + ' of ' + r.n + (gwBit ? ' · ' + gwBit : '') : 'no fights on record';
+      return '<span class="hold big2" style="color:' + c + '" title="Expected hold against our ' + w[4] + ' most common attackers (sim)">~' + w[0] + '%</span>' +
+        (d != null && Math.abs(d) >= 3 ? '<span class="dchip ' + (d > 0 ? 'up' : 'dn') + '" title="Change from your current wall">' + (d > 0 ? '+' : '') + d + '</span>' : '') +
+        wsBar(w) + '<br><span class="k" style="font-size:12px">' + rec + '</span>';
+    }
+    [['hero', 'Hero defense', 0], ['titan', 'Titan defense', 1]].forEach(function (k) {
+      var o = sg[k[0]];
       if (!o && !myPow) return;
       if (g) g += '<div class="sep"></div>';
-      g += '<div class="gl">' + k[1] + pw + '</div>';
-      if (!o || !o.cur) { g += '<div class="gs k">none on record</div><div></div>'; }
-      else g += '<div>' + teamHtml(o.cur.u) + '</div><div class="gs">' + holdTxt(o.cur.held, o.cur.n, o.cur.bp ? 4 : 5, v2 ? o.cur.e : null) + near(o.cur) + (o.sug || o.cur.n < (o.cur.bp ? 4 : 5) ? '' : '<br><span class="k">' + (v2 ? 'no clearly better lineup on record' : 'no better lineup found') + '</span>') + '</div>';
+      g += '<div class="kh">' + k[1] + (myPow ? ' <span class="k">' + pfmt(myPow[k[2]]) + '</span>' : '') + '</div>';
+      if (!o || !o.cur) g += '<div class="gl">Now</div><div class="gs k" style="grid-column:2/-1">none on record</div>';
+      else g += '<div class="gl">Now</div><div>' + teamHtml(o.cur.u) + '</div><div class="gs">' + headTxt(o.cur, o.cur.bp ? 4 : 5) + '</div>';
       if (o && o.sug) {
-        g += '<div class="gl try">' + (o.sug.noCmp ? 'Idea' : 'Try') + (o.sug.p ? '<small>' + pfmt(o.sug.p) + '</small>' : '') + '</div><div>' + teamHtml(o.sug.u) + '</div><div class="gs">' + holdTxt(o.sug.held, o.sug.n, 4, v2 ? o.sug.e : null) + near(o.sug) +
-          (o.sug.noCmp ? '<br><span class="k">has held well at your level; yours has too few fights to compare</span>' : '') +
-          (o.sug.weak ? '<br><span class="k">your units for it are weaker than your current wall; that is already counted against it</span>' : '') +
-          (o.sug.noPet ? '<br><span class="k">pet not seen on you</span>' : '') + '</div>';
-      }
+        var nb = [];
+        if (o.sug.noCmp) nb.push('yours has too few fights to compare');
+        if (o.sug.weak) nb.push('your units for it are weaker');
+        if (o.sug.noPet) nb.push('pet not seen on you');
+        g += '<div class="gl try">' + (o.sug.noCmp ? 'Idea' : 'Try') + (o.sug.p ? '<small>' + pfmt(o.sug.p) + '</small>' : '') + '</div><div>' + teamHtml(o.sug.u) + '</div><div class="gs">' + headTxt(o.sug, 4, o.cur) +
+          (nb.length ? '<br><span class="k" style="font-size:11px">' + nb.join(' · ') + '</span>' : '') + '</div>';
+      } else if (o && o.cur && o.cur.n >= (o.cur.bp ? 4 : 5)) g += '<div class="gl"></div><div class="gs k" style="grid-column:2/-1;font-size:12px">' + (v2 ? 'no clearly better lineup on record' : 'no better lineup found') + '</div>';
+      var det = '', strip = function (x) { return near(Object.assign({}, x, { ws: null })).replace(/^<br>/, ''); };
+      if (o && o.cur) det += '<div><span class="lab">Now:</span> ' + holdTxt(o.cur.held, o.cur.n, o.cur.bp ? 4 : 5, v2 ? o.cur.e : null) + '<br>' + strip(o.cur) + '</div>';
+      if (o && o.sug) det += '<div style="margin-top:6px"><span class="lab">' + (o.sug.noCmp ? 'Idea' : 'Try') + ':</span> ' + holdTxt(o.sug.held, o.sug.n, 4, v2 ? o.sug.e : null) + '<br>' + strip(o.sug) + '</div>';
+      if (det) g += '<details class="more"><summary>Record details</summary><div class="dl" style="margin-top:2px">' + det + '</div></details>';
     });
-    if (g) parts.push('<div class="tgrid">' + g + '</div>');
+    if (g) parts.push('<div class="tgrid tdef">' + g + '</div>');
   }
   box.style.display = parts.length ? '' : 'none';
   var full = me && ((s.suggest || {})[me] || {}).fullRoster;
   box.innerHTML = parts.length ? '<h3>Your defense</h3>' + parts.join('') +
-    (me && s.suggestAt && (s.suggest || {})[me] ? '<div class="k" style="margin-top:8px;font-size:11px">' + (((s.suggest || {})[me] || {}).v >= 2
+    (me && s.suggestAt && (s.suggest || {})[me] ? '<details class="more how"><summary>How these numbers work</summary><div class="k" style="margin-top:6px;font-size:11px">' + (((s.suggest || {})[me] || {}).v >= 2
       ? 'From real GW and AoC fights over the last 60 days that started at full health, with attackers from 67% to 150% of the wall\'s power, win or lose, on walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). The colour compares a lineup with what an average lineup holds against the same attackers: green is clearly better, red clearly worse. So a hold against a stronger team counts for more and a loss to a weaker one costs more. One player\'s wall counts for at most 8 fights when lineups are compared, and a lineup is suggested only when its record makes it likely to hold better than yours.' + (((s.suggest || {})[me] || {}).v >= 3 ? ' GW fights count most: some lineups that hold well in AoC do not in GW, so AoC results only count as far as they have carried over to GW.' : '') + ' The small number under Try is the power you would field it at.' + wsNote(sg) + ' Using '
       : 'Suggestions come from real GW and AoC fights against attackers of similar power, counting walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). A lineup is judged against what an average lineup would have held in the same fights, so holds against strong attackers count for more. Using ') +
-      (full ? 'your full roster' : 'units you have been seen with') + '. Updated ' + esc(s.suggestAt) + '.</div>' : '') : '';
+      (full ? 'your full roster' : 'units you have been seen with') + '. Updated ' + esc(s.suggestAt) + '.</div></details>' : '') : '';
 }
 
 function renderMap() {
