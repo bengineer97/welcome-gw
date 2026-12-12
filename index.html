@@ -113,7 +113,7 @@ th.d{width:52px}
 .wsbar{display:inline-flex;width:84px;height:8px;border-radius:4px;overflow:hidden;vertical-align:middle;margin-left:8px;background:var(--bd)}
 .wsbar i{display:block;height:100%}
 .dchip{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px}
-.dchip.up{background:var(--grn);color:var(--grnt)} .dchip.dn{background:var(--red);color:var(--redt)}
+.dchip.up{background:var(--grn);color:var(--grnt)} .dchip.dn{background:var(--red);color:var(--redt)} .dchip.eq{background:var(--bd2);color:var(--mut);font-weight:500}
 details.more{grid-column:1/-1;margin:0 0 2px;font-size:12px}
 details.more summary{font-size:12px}
 details.how{margin:10px 0 0}
@@ -323,7 +323,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'i';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm's game sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = Sim line under your lineups: wall sims from MidAm's game (ws); 4.2i = compact Your defense: sim headline, hold bar, record details folded)
+var UI_BUILD = 'j';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm's game sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = Sim line under your lineups: wall sims from MidAm's game (ws); 4.2i = compact Your defense: sim headline, hold bar, record details folded; 4.2j = Also / Sim idea row (alt), noise-aware change chip)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -1107,7 +1107,7 @@ function renderDef() {
     }
     function wsNote(o) {
       var any = o && ['hero', 'titan'].some(function (k) { var x = o[k]; return x && ((x.cur && x.cur.ws) || (x.sug && x.sug.ws)); });
-      return any ? ' Sim: your own units, simmed overnight by MidAm\'s game against the enemy teams that attacked our walls most over the last 14 days. The big % is how often it should hold against them, checked against 208 real attacks on our walls. The bar shows how many of those teams it holds against (green), is a toss-up with (amber) or falls to (red), and the small +/- next to Try is the change from your current wall. Record = real fights on record; Record details has the rest.' : '';
+      return any ? ' Sim: your own units, simmed overnight by MidAm\'s game against the enemy teams that attacked our walls most over the last 14 days. The big % is how often it should hold against them, checked against 208 real attacks on our walls. The bar shows how many of those teams it holds against (green), is a toss-up with (amber) or falls to (red), and the small +/- is the change from your current wall (&#8776; now = within about 8 points, which is inside the sim\'s run-to-run noise). Try is the record\'s pick; Also is another lineup you can field that the sim rates at least 8 points above your current wall, and Sim idea is one the record alone would not suggest. Record = real fights on record; Record details has the rest.' : '';
     }
     // Compact view (4.2i): one headline per lineup (the sim when there is one, else the record), a small
     // hold / toss-up / fall bar, the record on one short line, and the full record notes under "Record details".
@@ -1124,7 +1124,7 @@ function renderDef() {
       var d = base && Array.isArray(base.ws) && base.ws[4] ? w[0] - base.ws[0] : null;
       var rec = r.n ? 'record ' + r.held + ' of ' + r.n + (gwBit ? ' · ' + gwBit : '') : 'no fights on record';
       return '<span class="hold big2" style="color:' + c + '" title="Expected hold against our ' + w[4] + ' most common attackers (sim)">~' + w[0] + '%</span>' +
-        (d != null && Math.abs(d) >= 3 ? '<span class="dchip ' + (d > 0 ? 'up' : 'dn') + '" title="Change from your current wall">' + (d > 0 ? '+' : '') + d + '</span>' : '') +
+        (d == null ? '' : Math.abs(d) >= 8 ? '<span class="dchip ' + (d > 0 ? 'up' : 'dn') + '" title="Change from your current wall">' + (d > 0 ? '+' : '') + d + '</span>' : '<span class="dchip eq" title="Within about 8 points of your current wall, which is inside the sim\'s run-to-run noise">&#8776; now</span>') +
         wsBar(w) + '<br><span class="k" style="font-size:12px">' + rec + '</span>';
     }
     [['hero', 'Hero defense', 0], ['titan', 'Titan defense', 1]].forEach(function (k) {
@@ -1141,10 +1141,21 @@ function renderDef() {
         if (o.sug.noPet) nb.push('pet not seen on you');
         g += '<div class="gl try">' + (o.sug.noCmp ? 'Idea' : 'Try') + (o.sug.p ? '<small>' + pfmt(o.sug.p) + '</small>' : '') + '</div><div>' + teamHtml(o.sug.u) + '</div><div class="gs">' + headTxt(o.sug, 4, o.cur) +
           (nb.length ? '<br><span class="k" style="font-size:11px">' + nb.join(' · ') + '</span>' : '') + '</div>';
-      } else if (o && o.cur && o.cur.n >= (o.cur.bp ? 4 : 5)) g += '<div class="gl"></div><div class="gs k" style="grid-column:2/-1;font-size:12px">' + (v2 ? 'no clearly better lineup on record' : 'no better lineup found') + '</div>';
+      }
+      var al = o && o.alt && o.alt[0];
+      if (al) {
+        var nb2 = [];
+        if (!o.sug) nb2.push('the record does not clearly favor it; the sim does');
+        if (al.weak) nb2.push('your units for it are weaker');
+        if (al.noPet) nb2.push('pet not seen on you');
+        g += '<div class="gl try">' + (o.sug ? 'Also' : 'Sim idea') + (al.p ? '<small>' + pfmt(al.p) + '</small>' : '') + '</div><div>' + teamHtml(al.u) + '</div><div class="gs">' + headTxt(al, 4, o.cur) +
+          (nb2.length ? '<br><span class="k" style="font-size:11px">' + nb2.join(' · ') + '</span>' : '') + '</div>';
+      }
+      if (o && !o.sug && !al && o.cur && o.cur.n >= (o.cur.bp ? 4 : 5)) g += '<div class="gl"></div><div class="gs k" style="grid-column:2/-1;font-size:12px">' + (v2 ? 'no clearly better lineup on record' : 'no better lineup found') + '</div>';
       var det = '', strip = function (x) { return near(Object.assign({}, x, { ws: null })).replace(/^<br>/, ''); };
       if (o && o.cur) det += '<div><span class="lab">Now:</span> ' + holdTxt(o.cur.held, o.cur.n, o.cur.bp ? 4 : 5, v2 ? o.cur.e : null) + '<br>' + strip(o.cur) + '</div>';
       if (o && o.sug) det += '<div style="margin-top:6px"><span class="lab">' + (o.sug.noCmp ? 'Idea' : 'Try') + ':</span> ' + holdTxt(o.sug.held, o.sug.n, 4, v2 ? o.sug.e : null) + '<br>' + strip(o.sug) + '</div>';
+      if (al) det += '<div style="margin-top:6px"><span class="lab">' + (o.sug ? 'Also' : 'Sim idea') + ':</span> ' + holdTxt(al.held, al.n, 4, v2 ? al.e : null) + '<br>' + strip(al) + '</div>';
       if (det) g += '<details class="more"><summary>Record details</summary><div class="dl" style="margin-top:2px">' + det + '</div></details>';
     });
     if (g) parts.push('<div class="tgrid tdef">' + g + '</div>');
