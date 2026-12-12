@@ -312,7 +312,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'g';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm's game sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data))
+var UI_BUILD = 'h';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs Tweaker 026; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm's game sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = Sim line under your lineups: wall sims from MidAm's game (ws))
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -1085,7 +1085,19 @@ function renderDef() {
       (r && r.e != null && r.n ? '<br><span class="k">an average lineup holds ' + (Math.round(r.e * 10) / 10) + ' of those ' + r.n + '</span>' : '') +
       (r && Array.isArray(r.g) ? gwTxt(r.g, r.n) : '') +
       (r && r.own && r.own[1] ? '<br><span class="k">' + (r.own[1] >= r.n ? 'all on your own wall' : 'your own wall: ' + r.own[0] + ' of ' + r.own[1]) + '</span>' : '') +
-      (r && r.z != null ? '<br><span class="k">' + (r.z >= 2.6 && r.wl >= 3 ? 'strong evidence it holds better' : r.wl === 1 ? 'some evidence, from one player\'s wall' : 'some evidence, small sample') + '</span>' : ''); };
+      (r && r.z != null ? '<br><span class="k">' + (r.z >= 2.6 && r.wl >= 3 ? 'strong evidence it holds better' : r.wl === 1 ? 'some evidence, from one player\'s wall' : 'some evidence, small sample') + '</span>' : '') + wsTxt(r); };
+    // Wall sim from MidAm's game: ws = [expected hold %, holds, toss-ups, falls, enemy teams], this member's own units
+    // against the enemy teams that attacked our walls most in the last 14 days.
+    function wsTxt(r) {
+      var w = r && r.ws;
+      if (!Array.isArray(w) || !w[4]) return '';
+      var c = w[0] >= 60 ? 'var(--grnt)' : w[0] >= 30 ? 'var(--ambt)' : 'var(--outtx)';
+      return '<br><span class="k">sim vs our ' + w[4] + ' most common attackers:</span> <span class="hold" style="color:' + c + '">~' + w[0] + '%</span> <span class="k">(holds ' + w[1] + ', toss-up ' + w[2] + ', falls ' + w[3] + ')</span>';
+    }
+    function wsNote(o) {
+      var any = o && ['hero', 'titan'].some(function (k) { var x = o[k]; return x && ((x.cur && x.cur.ws) || (x.sug && x.sug.ws)); });
+      return any ? ' Sim: your own units, simmed overnight by MidAm\'s game against the enemy teams that attacked our walls most over the last 14 days. The % is how often it should hold against them, checked against 208 real attacks on our walls; holds / toss-up / falls count those teams.' : '';
+    }
     [['hero', 'Hero defense', 0], ['titan', 'Titan defense', 1]].forEach(function (k, idx) {
       var o = sg[k[0]], pw = myPow ? '<small>' + pfmt(myPow[k[2]]) + '</small>' : '';
       if (!o && !myPow) return;
@@ -1106,7 +1118,7 @@ function renderDef() {
   var full = me && ((s.suggest || {})[me] || {}).fullRoster;
   box.innerHTML = parts.length ? '<h3>Your defense</h3>' + parts.join('') +
     (me && s.suggestAt && (s.suggest || {})[me] ? '<div class="k" style="margin-top:8px;font-size:11px">' + (((s.suggest || {})[me] || {}).v >= 2
-      ? 'From real GW and AoC fights over the last 60 days that started at full health, with attackers from 67% to 150% of the wall\'s power, win or lose, on walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). The colour compares a lineup with what an average lineup holds against the same attackers: green is clearly better, red clearly worse. So a hold against a stronger team counts for more and a loss to a weaker one costs more. One player\'s wall counts for at most 8 fights when lineups are compared, and a lineup is suggested only when its record makes it likely to hold better than yours.' + (((s.suggest || {})[me] || {}).v >= 3 ? ' GW fights count most: some lineups that hold well in AoC do not in GW, so AoC results only count as far as they have carried over to GW.' : '') + ' The small number under Try is the power you would field it at. Using '
+      ? 'From real GW and AoC fights over the last 60 days that started at full health, with attackers from 67% to 150% of the wall\'s power, win or lose, on walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). The colour compares a lineup with what an average lineup holds against the same attackers: green is clearly better, red clearly worse. So a hold against a stronger team counts for more and a loss to a weaker one costs more. One player\'s wall counts for at most 8 fights when lineups are compared, and a lineup is suggested only when its record makes it likely to hold better than yours.' + (((s.suggest || {})[me] || {}).v >= 3 ? ' GW fights count most: some lineups that hold well in AoC do not in GW, so AoC results only count as far as they have carried over to GW.' : '') + ' The small number under Try is the power you would field it at.' + wsNote(sg) + ' Using '
       : 'Suggestions come from real GW and AoC fights against attackers of similar power, counting walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). A lineup is judged against what an average lineup would have held in the same fights, so holds against strong attackers count for more. Using ') +
       (full ? 'your full roster' : 'units you have been seen with') + '. Updated ' + esc(s.suggestAt) + '.</div>' : '') : '';
 }
