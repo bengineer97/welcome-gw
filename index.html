@@ -142,6 +142,19 @@ details.how{margin:10px 0 0}
 .res{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;letter-spacing:.03em}
 .res.w{background:var(--grn);color:var(--grnt)} .res.l{background:var(--red);color:var(--redt)} .res.n{background:var(--bd2);color:var(--mut)}
 .rbox{margin-top:12px;padding:12px;border-radius:8px;background:var(--card);border:1px solid var(--bd)}
+.lgsw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 4px 0}
+.lgsw button{height:32px;padding:0 12px;font-size:12px;color:var(--mut)}
+.lgsw button.on{border-color:var(--gold);color:var(--gold);font-weight:700}
+.lt{table-layout:auto;font-size:13px;margin-top:6px}
+.lt th,.lt td{padding:5px 6px;text-align:right;white-space:nowrap}
+.lt th{color:var(--mut);font-weight:500}
+.lt .g{text-align:left;white-space:normal}
+.lt .n{text-align:left;color:var(--mut);width:2.2em}
+.lt tr.me td{background:var(--me)} .lt tr.me .g{color:var(--gold);font-weight:700}
+.lt td.sel,.lt th.sel{color:var(--gold)}
+.lt i.up,.lt i.dn{font-style:normal;font-size:9px;margin-left:4px;vertical-align:1px}
+.lt i.up{color:var(--grnt)} .lt i.dn{color:var(--outtx)}
+.lt .dp{color:var(--grnt)} .lt .dz{color:var(--dim)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .tile{padding:8px 10px;border-radius:8px;background:var(--field)}
 .tile .tl{font-size:11px;color:var(--mut)}
@@ -325,7 +338,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'o';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone)
+var UI_BUILD = 'p';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -874,7 +887,11 @@ function renderRes() {
   } else {
     h += '<div class="rbox" style="margin-left:4px;margin-right:4px">' + resDetail(r) + '</div>';
   }
+  h += standHtml(R, sel, selDay);
   box.innerHTML = h;
+  Array.prototype.forEach.call(box.querySelectorAll('.lgsw button'), function (b) {
+    b.onclick = function () { SLG = b.dataset.lg; renderRes(); };
+  });
   Array.prototype.forEach.call(box.querySelectorAll('.dbtn'), function (b) {
     b.onclick = function () {
       var rr = byDay[b.dataset.day];
@@ -882,6 +899,56 @@ function renderRes() {
       renderRes(); setUrl();
     };
   });
+}
+// ---------- League standings (Results tab) ----------
+// A war day can carry st = {my: our league, self: our guild id, L: {league: {pc, c: {guildId: name}, r: [[guildId, place, points], ...]}}},
+// the league tables at that day's close. Shows the picked day's table, then the week day by day.
+var SLG = '';   // league picked on the standings box ('' = ours)
+var LGN = { 1: 'Gold', 2: 'Silver', 3: 'Bronze' };
+function standHtml(R, sel, selDay) {
+  var W = R.filter(function (x) { return x.st && x.st.L && Object.keys(x.st.L).length; });
+  if (!W.length) return '';
+  var h = '<div class="sec" style="margin:16px 4px 0">League standings</div>';
+  var r = sel && sel.st && sel.st.L && Object.keys(sel.st.L).length ? sel : null;
+  if (!r) return h + '<div class="notes">' + (sel && sel.live ? 'Standings for ' + esc(sel.d) + ' show up after the war day closes.' : 'No standings saved for ' + esc(selDay || 'that day') + '. Pick another day.') + '</div>';
+  var lgs = Object.keys(r.st.L).sort();
+  var cur = SLG && r.st.L[SLG] ? SLG : r.st.L[String(r.st.my)] ? String(r.st.my) : lgs[0];
+  var T = r.st.L[cur], self = String(r.st.self || '');
+  var isMe = function (id) { return self ? id === self : (T.c[id] || '') === 'Welcome'; };
+  var name = function (id, t) { return (t && t.c && t.c[id]) || (T.c[id]) || ('guild ' + id); };
+  // Same league, earlier war day this week
+  var i = R.indexOf(r), prev = null;
+  for (var j = i - 1; j >= 0; j--) if (R[j].st && R[j].st.L && R[j].st.L[cur]) { prev = R[j]; break; }
+  var pm = {};
+  if (prev) prev.st.L[cur].r.forEach(function (x) { pm[x[0]] = x; });
+  if (lgs.length > 1) h += '<div class="lgsw" role="group" aria-label="League">' + lgs.map(function (k) {
+    return '<button data-lg="' + esc(k) + '" class="' + (k === cur ? 'on' : '') + '" aria-pressed="' + (k === cur) + '">' + esc(LGN[k] || ('League ' + k)) + (String(r.st.my) === k ? ' (ours)' : '') + '</button>';
+  }).join('') + '</div>';
+  h += '<div class="rbox" style="margin-left:4px;margin-right:4px"><div class="rhead"><div style="font-size:14px"><b>' + esc(LGN[cur] || ('League ' + cur)) + ' league</b> <span class="k">after ' + esc(fmtDay(r.date)) + '</span></div></div>';
+  h += '<div style="overflow-x:auto"><table class="lt"><thead><tr><th class="n">#</th><th class="g">Guild</th><th>Points</th><th>' + (prev ? 'Since ' + esc(prev.d) : 'That day') + '</th></tr></thead><tbody>' +
+    T.r.map(function (x) {
+      var p = pm[x[0]], gain = p ? x[2] - p[2] : null, mv = p ? p[1] - x[1] : 0;
+      return '<tr class="' + (isMe(x[0]) ? 'me' : '') + '"><td class="n">' + x[1] + (mv > 0 ? '<i class="up" title="up ' + mv + '">&#9650;</i>' : mv < 0 ? '<i class="dn" title="down ' + (-mv) + '">&#9660;</i>' : '') + '</td>' +
+        '<td class="g">' + esc(name(x[0])) + '</td><td>' + x[2].toLocaleString() + '</td>' +
+        '<td class="' + (gain ? 'dp' : 'dz') + '">' + (gain == null ? '–' : gain > 0 ? '+' + gain.toLocaleString() : gain.toLocaleString()) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  // The week, day by day (points at each day's close)
+  var cols = W.filter(function (x) { return x.st.L[cur]; });
+  if (cols.length > 1) {
+    var last = cols[cols.length - 1].st.L[cur], ids = last.r.map(function (x) { return x[0]; });
+    cols.forEach(function (c) { c.st.L[cur].r.forEach(function (x) { if (ids.indexOf(x[0]) < 0) ids.push(x[0]); }); });
+    var at = function (c, id) { var f = null; c.st.L[cur].r.forEach(function (x) { if (x[0] === id) f = x; }); return f; };
+    h += '<details style="margin:12px 0 0"><summary>The week day by day</summary><div style="overflow-x:auto"><table class="lt"><thead><tr><th class="g">Guild</th>' +
+      cols.map(function (c) { return '<th class="' + (c === r ? 'sel' : '') + '">' + esc(c.d) + '</th>'; }).join('') + '<th>Place</th></tr></thead><tbody>' +
+      ids.map(function (id) {
+        var e = at(cols[cols.length - 1], id);
+        return '<tr class="' + (isMe(id) ? 'me' : '') + '"><td class="g">' + esc(name(id, last)) + '</td>' + cols.map(function (c) {
+          var x = at(c, id);
+          return '<td class="' + (c === r ? 'sel' : '') + '">' + (x ? x[2].toLocaleString() : '–') + '</td>';
+        }).join('') + '<td>' + (e ? e[1] : '–') + '</td></tr>';
+      }).join('') + '</tbody></table></div><div class="k" style="font-size:11px;margin-top:4px">League points at the close of each war day. Place is after ' + esc(cols[cols.length - 1].d) + '.</div></details>';
+  }
+  return h + '</div>';
 }
 function addDays(ds, n) {
   var p = ds.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n, 12));
