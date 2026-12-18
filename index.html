@@ -972,10 +972,31 @@ function bnTint(img, c) {
 }
 // The symbol sits centred in its box at its own size, and is only shrunk when it would not fit (as in the square).
 function bnSym(g, sym, c, cx, cy, box) { if (!sym) return; var t = bnTint(sym, c), k = Math.min(1, box / t.width, box / t.height); g.drawImage(t, cx - t.width * k / 2, cy - t.height * k / 2, t.width * k, t.height * k); }
+// Tab icon (64 x 64): the square pattern edge to edge with a dark rim, and the symbol as large as fits with a dark outline,
+// so it still reads at 16 px on a light or a dark tab.
+function bnFav(P, rc, c1, c2, ci) {
+  return Promise.all([bnImg((P.sq || [])[rc[0]]), bnImg(P.sym[rc[3]])]).then(function (I) {
+    var S = 64, sh = bnCv(S, S), sg = sh.getContext('2d'), rr = function (g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    sg.fillStyle = '#fff'; rr(sg, 0, 0, S, S, 13); sg.fill();
+    var cv = bnCv(S, S), g = cv.getContext('2d');
+    g.drawImage(bnCloth(sh, I[0], c1, c2), 0, 0);
+    g.strokeStyle = 'rgba(23,22,42,.9)'; g.lineWidth = 4; rr(g, 2, 2, S - 4, S - 4, 11); g.stroke();
+    if (I[1]) {
+      var k = Math.min(54 / I[1].width, 54 / I[1].height), w = I[1].width * k, h = I[1].height * k, x = (S - w) / 2, y = (S - h) / 2;
+      var dark = bnTint(I[1], [0, 0, 0]), top = bnTint(I[1], ci);
+      g.globalAlpha = 0.9;
+      for (var a = 0; a < 12; a++) g.drawImage(dark, x + Math.cos(a * Math.PI / 6) * 3, y + Math.sin(a * Math.PI / 6) * 3, w, h);
+      g.globalAlpha = 1;
+      g.drawImage(top, x, y, w, h);
+    }
+    return cv.toDataURL('image/png');
+  });
+}
 function bnDraw(kind, rc) {
   var P = BN;
   if (!P || !Array.isArray(rc)) return Promise.resolve('');
   var c1 = bnRgb(P, rc[1]), c2 = bnRgb(P, rc[2]), ci = bnRgb(P, rc[4]);
+  if (kind === 'fav') return bnFav(P, rc, c1, c2, ci);
   if (kind === 'sq') return Promise.all([bnImg(P.icanvas), bnImg((P.sq || [])[rc[0]]), bnImg(P.sym[rc[3]])]).then(function (I) {
     if (!I[0]) return '';
     var cv = bnCv(50, 50), g = cv.getContext('2d');
@@ -995,7 +1016,7 @@ function bnDraw(kind, rc) {
     return cv.toDataURL('image/png');
   });
 }
-function bnKey(kind, rc) { return kind + ':' + rc.slice(0, kind === 'sq' ? 5 : 6).join(','); }
+function bnKey(kind, rc) { return kind + ':' + rc.slice(0, kind === 'flag' ? 6 : 5).join(','); }
 function bnUrl(kind, rc) {
   var k = bnKey(kind, rc);
   if (BNURL[k]) return Promise.resolve(BNURL[k]);
@@ -1027,11 +1048,11 @@ function bnTitle(rc) {
   if (BNSTATE === 0 && !BNASK) { BNASK = true; bnLoad().then(function () { if (BNSTATE === 1 && S) renderRes(); }); }
   if (BNSTATE !== 1) return;
   bnUrl('flag', rc).then(function (u) { var el = $('tflag'); if (u && el) { el.src = u; el.hidden = false; } });
-  bnUrl('sq', rc).then(function (u) { if (u) { ls.set('gw_bn_icon', u); bnIcon(u); } });
+  bnUrl('fav', rc).then(function (u) { if (u) { ls.set('gw_bn_icon2', u); bnIcon(u); } });
 }
-// Browser tab icon: our square, kept from the last visit so it shows straight away.
+// Browser tab icon: our tab-icon picture (bnFav), kept from the last visit so it shows straight away.
 function bnIcon(u) { var l = $('fav'); if (l && u && BN_OK.test(u)) { l.type = 'image/png'; l.href = u; } }
-bnIcon(ls.get('gw_bn_icon'));
+bnIcon(ls.get('gw_bn_icon2'));
 // ---------- League place strip (top of the Results tab) ----------
 // Our league after the newest war day this week that has standings: every guild as one cell, ours highlighted.
 function ladderOf(R) {
