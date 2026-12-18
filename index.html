@@ -142,6 +142,16 @@ details.how{margin:10px 0 0}
 .res{font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;letter-spacing:.03em}
 .res.w{background:var(--grn);color:var(--grnt)} .res.l{background:var(--red);color:var(--redt)} .res.n{background:var(--bd2);color:var(--mut)}
 .rbox{margin-top:12px;padding:12px;border-radius:8px;background:var(--card);border:1px solid var(--bd)}
+.ladder{display:grid;grid-template-columns:repeat(var(--nl,6),minmax(88px,1fr));gap:4px;margin:8px 4px 0;overflow-x:auto}
+.lad{display:flex;align-items:center;gap:6px;height:36px;padding:0 7px 0 5px;border-radius:7px;background:var(--field);border:1px solid var(--bd2);min-width:0;font-size:11.5px}
+.lad .lp{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:10.5px;font-weight:700;background:var(--bd2);color:var(--tx)}
+.lad .lt2{flex:1;min-width:0;line-height:1.2}
+.lad .ln{display:block;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lad .lpts{display:block;color:var(--dim);font-size:10.5px}
+.lad.me{background:var(--me);border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.lad.me .ln{color:var(--gold);font-weight:700} .lad.me .lpts{color:var(--mut)}
+.rkc{display:inline-block;font-weight:700;color:#17162A;background:var(--gold);border-radius:5px;padding:0 6px}
+.ladcap{font-size:11px;color:var(--dim);margin:3px 4px 0}
 .lgsw{display:flex;gap:6px;flex-wrap:wrap;margin:8px 4px 0}
 .lgsw button{height:32px;padding:0 12px;font-size:12px;color:var(--mut)}
 .lgsw button.on{border-color:var(--gold);color:var(--gold);font-weight:700}
@@ -338,7 +348,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'p';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day)
+var UI_BUILD = 'q';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -871,9 +881,12 @@ function renderRes() {
     else if (s.isCurrent) selDay = s.today;
   }
 
+  var LAD = ladderOf(R);
   var h = '<div class="rhead" style="margin:12px 4px 0"><span class="sec" style="margin:0">' + (s.isCurrent ? 'This week' : 'That week') + '</span>' +
     '<span class="k" style="font-size:13px">' + (w + l ? '<b style="color:var(--tx)">' + w + '–' + l + '</b> · ' : '') +
+    (LAD ? '<span class="rkc">' + mord(LAD.me[1]) + '</span> of ' + LAD.T.r.length + ' · ' : '') +
     (s.league ? (s.league === 1 ? 'gold' : 'silver') + ' league' : '') + (s.resultsAt ? ' · updated ' + esc(s.resultsAt) : '') + '</span></div>';
+  if (LAD) h += ladderHtml(LAD);
   h += '<div class="strip" style="--nd:' + dayList.length + ';margin-left:4px;margin-right:4px">' + dayList.map(function (dn) {
     var r = byDay[dn], isNow = s.isCurrent && dn === s.today, cls = 'dbtn' + (dn === selDay ? ' sel' : '') + (!r && isNow ? ' now' : '') + (!r && !isNow ? ' none' : '');
     var lab = r ? resTag(r) : isNow ? '<span class="k" style="font-size:11px">today</span>' : '<span style="font-size:11px">–</span>';
@@ -899,6 +912,32 @@ function renderRes() {
       renderRes(); setUrl();
     };
   });
+}
+// ---------- League place strip (top of the Results tab) ----------
+// Our league after the newest war day this week that has standings: every guild as one cell, ours highlighted.
+function ladderOf(R) {
+  for (var i = R.length - 1; i >= 0; i--) {
+    var st = R[i].st, T = st && st.L && st.L[String(st.my)];
+    if (!T || !T.r || !T.r.length) continue;
+    var self = String(st.self || ''), me = null;
+    T.r.forEach(function (x) { if (self ? x[0] === self : (T.c[x[0]] || '') === 'Welcome') me = x; });
+    if (me) return { r: R[i], T: T, me: me, lg: st.my };
+  }
+  return null;
+}
+function ladderHtml(L) {
+  var T = L.T, i = T.r.indexOf(L.me), up = T.r[i - 1], dn = T.r[i + 1];
+  var nmG = function (x) { return T.c[x[0]] || ('guild ' + x[0]); };
+  var h = '<div class="ladder" style="--nl:' + T.r.length + '" role="list" aria-label="' + esc((LGN[L.lg] || 'League') + ' league places after ' + L.r.d) + '">' + T.r.map(function (x) {
+    var mine = x === L.me, med = MMEDAL[x[1] - 1];
+    return '<div class="lad' + (mine ? ' me' : '') + '" role="listitem" title="' + esc(mord(x[1]) + ' ' + nmG(x) + ': ' + x[2].toLocaleString() + ' points') + '">' +
+      '<span class="lp"' + (med ? ' style="background:' + med + ';color:#17162A"' : '') + '>' + x[1] + '</span>' +
+      '<span class="lt2"><span class="ln">' + esc(nmG(x)) + '</span><span class="lpts">' + x[2].toLocaleString() + '</span></span></div>';
+  }).join('') + '</div>';
+  var bits = [];
+  if (up) bits.push((up[2] - L.me[2]).toLocaleString() + ' behind ' + esc(nmG(up)));
+  if (dn) bits.push((L.me[2] - dn[2]).toLocaleString() + ' ahead of ' + esc(nmG(dn)));
+  return h + '<div class="ladcap">' + esc(LGN[L.lg] || 'League') + ' league after ' + esc(L.r.d) + (bits.length ? ' · ' + bits.join(' · ') : '') + '</div>';
 }
 // ---------- League standings (Results tab) ----------
 // A war day can carry st = {my: our league, self: our guild id, L: {league: {pc, c: {guildId: name}, r: [[guildId, place, points], ...]}}},
