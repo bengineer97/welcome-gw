@@ -3,7 +3,7 @@
 // Data: the back end's ?api=aoc (newest event, or &ev=<id>), pushed once a day from MidAm's game.
 (function () {
   'use strict';
-  var AOC_VER = '1.0';
+  var AOC_VER = '1.0b';
   var A = null, AID = '', AV = 'hi', AW = 'all', AF = 'all', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '';
   var VIEWS = [['hi', 'Highlights'], ['st', 'Standings'], ['mem', 'Members'], ['act', 'All attacks'], ['tm', 'Teams']];
   var COL = ['#4F8BC4', '#C9646C', '#8FBF6A', '#B08AD8', '#5FC1C1', '#D89A5A', '#ABA698'];
@@ -140,7 +140,7 @@
   }
 
   // ---------- helpers ----------
-  function big(v) { return v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(v >= 1e8 ? 0 : 1) + 'M' : v >= 1e4 ? Math.round(v / 1e3) + 'K' : v.toLocaleString(); }
+  function big(v) { v = Math.round(+v || 0); return v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(v >= 1e8 ? 0 : 2) + 'M' : v.toLocaleString(); }
   function pct(a, b) { return b ? Math.round(a * 100 / b) + '%' : '\u2013'; }
   function ord(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
   function dt(t, withDay) { var d = new Date(t * 1000); return d.toLocaleString(undefined, withDay === false ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
@@ -219,7 +219,7 @@
   }
   function boards() {
     var M = A.M, B = [
-      ['Most coins earned', function (m) { return m.c; }, function (m) { return big(m.c); }],
+      ['Most coins from attacks', function (m) { return m.c; }, function (m) { return big(m.c); }],
       ['Most attacks won', function (m) { return m.w; }, function (m) { return m.w + ' of ' + m.at; }],
       ['Best win rate', function (m) { return m.at >= 8 ? m.w / m.at + m.at / 1e6 : 0; }, function (m) { return pct(m.w, m.at) + ' of ' + m.at; }],
       ['Most attacks', function (m) { return m.at; }, function (m) { return m.at; }],
@@ -281,14 +281,14 @@
       if (rs2) h += '<div class="defbox"><h3>The coin race</h3>' + rs2 + '</div>';
       if (ev.castle) h += '<div class="defbox"><h3>Our castle</h3><div class="dl">Level <b>' + ev.castle.lvl + '</b>' + (ev.castle.max ? ', ' + big(ev.castle.exp) + ' of ' + big(ev.castle.max) + ' to the next level' : '') + '. ' + Object.keys(ev.castle.pts).length + ' members put coins in. <span class="k">As of ' + esc(dt(ev.castle.at)) + '.</span></div></div>';
     } else if (AV === 'mem') {
-      var cols = [['n', 'Member'], ['at', 'Attacks'], ['w', 'Won'], ['wr', 'Win %'], ['c', 'Coins'], ['df', 'Def faced'], ['dh', 'Held'], ['cp', 'Castle']];
+      var cols = [['n', 'Member'], ['at', 'Attacks'], ['w', 'Won'], ['wr', 'Win %'], ['c', 'Attack coins'], ['df', 'Def faced'], ['dh', 'Held'], ['cp', 'Castle']];
       var val = function (m, k) { return k === 'n' ? m.n.toLowerCase() : k === 'wr' ? (m.at ? m.w / m.at : -1) : m[k]; };
       var rows = A.M.slice().sort(function (a, b) { var p = val(a, ASORT.k), q2 = val(b, ASORT.k); return (p > q2 ? 1 : p < q2 ? -1 : 0) * ASORT.d; });
       h += '<div style="overflow-x:auto;margin:10px 4px 0"><table class="mtab"><thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[0] + '" tabindex="0" aria-sort="' + (ASORT.k === c[0] ? (ASORT.d < 0 ? 'descending' : 'ascending') : 'none') + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
         rows.map(function (m) {
           return '<tr class="' + (isMe(m) ? 'me' : '') + '"><td><button class="lnk apick" data-i="' + m.i + '">' + esc(m.n) + '</button></td><td>' + (m.at || '\u2013') + '</td><td>' + (m.at ? m.w : '\u2013') + '</td><td>' + (m.at ? pct(m.w, m.at) : '\u2013') + '</td><td>' + (m.c ? big(m.c) : '\u2013') +
             '</td><td>' + (m.df || '\u2013') + '</td><td>' + (m.df ? m.dh : '\u2013') + '</td><td>' + (m.cp ? big(m.cp) : '\u2013') + '</td></tr>';
-        }).join('') + '</tbody></table></div><div class="k" style="font-size:11px;margin:4px 4px 0">Click a column to sort, or a name to open that member. Castle = coins put into our castle' + (ev.castle ? ', as of ' + esc(dt(ev.castle.at)) : '') + '.</div>';
+        }).join('') + '</tbody></table></div><div class="k" style="font-size:11px;margin:4px 4px 0">Click a column to sort, or a name to open that member. Attack coins = coins paid out by their attacks; coins from holding a spot on the map are not in it. Castle = coins put into our castle' + (ev.castle ? ', as of ' + esc(dt(ev.castle.at)) : '') + '.</div>';
     } else if (AV === 'act') {
       var L = A.R.filter(function (r) {
         if (who >= 0 && r.a !== who && r.d !== who) return false;
@@ -313,7 +313,7 @@
   function memberCard(m) {
     var me1 = isMe(m), r = A.R.filter(function (x) { return x.a === m.i; });
     var h = '<div class="defbox mine"><h3>' + esc(m.n) + ' in this AoC</h3><div class="row2">' +
-      tile('Attacks won', m.w + ' <small>of ' + m.at + '</small>', m.at ? pct(m.w, m.at) + ' win rate' : '') + tile('Coins earned', big(m.c)) +
+      tile('Attacks won', m.w + ' <small>of ' + m.at + '</small>', m.at ? pct(m.w, m.at) + ' win rate' : '') + tile('Coins from attacks', big(m.c)) +
       tile('Defences held', m.df ? m.dh + ' <small>of ' + m.df + '</small>' : '\u2013') + tile('Castle points', m.cp ? big(m.cp) : '\u2013') + '</div>';
     var hl = [];
     if (m.sk > 1) hl.push(tile('Longest win run', m.sk));
