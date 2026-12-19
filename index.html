@@ -320,6 +320,8 @@ button.hrow:hover{background:rgba(255,255,255,.05)}
 .hgrid details{margin:4px 0 0}
 @media (max-width:600px){.htiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs .tab{flex:none;margin-bottom:0}}
+.mlogo.fl,.mlogo.fl img{width:56px;height:64px;border-radius:0}
+@media (max-width:600px){.mlogo.fl,.mlogo.fl img{width:44px;height:50px}}
 .hgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 @media (max-width:600px){.hgrid{grid-template-columns:1fr}}
 </style>
@@ -411,7 +413,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'v';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in)
+var UI_BUILD = 'w';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, his: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -718,7 +720,7 @@ function renderMon() {
   var mine = function (f) { return my && String(f[0]).split(' and ').indexOf(my.n) >= 0; };
   var groups = M.groups || [];
   // controls
-  var h = '<div class="mhero"><span class="mlogo"><img src="banner.png" alt="Welcome banner" onerror="this.parentNode.innerHTML=MCREST"></span><div><div class="mt1">Welcome &#183; ' + esc(M.title) + '</div>' +
+  var h = '<div class="mhero">' + (BNFLAG ? '<span class="mlogo fl"><img src="' + BNFLAG + '" alt="Welcome banner"></span>' : '<span class="mlogo"><img src="banner.png" alt="Welcome banner" onerror="this.parentNode.innerHTML=MCREST"></span>') + '<div><div class="mt1">Welcome &#183; ' + esc(M.title) + '</div>' +
     '<div class="mt2">Guild War, Clash of Worlds and Asgard, compared with ' + esc(M.vs) + '</div><div class="mt3">Server 244 &#183; made by MidAm Fighters</div></div></div><div class="mctl">' +
     '<select id="mview" aria-label="Show">' + MVIEWS.map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === MV ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select>' +
     '<select id="mwho" aria-label="Whose data"><option value="all">Everyone</option>' + (viewer ? '<option value="me"' + (MW === 'me' ? ' selected' : '') + '>Just me</option>' : '') +
@@ -1094,13 +1096,18 @@ function bnFill(root) {
   });
 }
 // Our own flag beside the page title. The recipe is remembered, so it also shows in weeks without standings.
+var BNFLAG = '';
 function bnTitle(rc) {
   if (rc) ls.set('gw_bn_me', JSON.stringify(rc));
   else { try { rc = JSON.parse(ls.get('gw_bn_me') || 'null'); } catch (e) { rc = null; } }
   if (!Array.isArray(rc)) return;
   if (BNSTATE === 0 && !BNASK) { BNASK = true; bnLoad().then(function () { if (BNSTATE === 1 && S) renderRes(); }); }
   if (BNSTATE !== 1) return;
-  bnUrl('flag', rc).then(function (u) { var el = $('tflag'); if (u && el) { el.src = u; el.hidden = false; } });
+  bnUrl('flag', rc).then(function (u) {
+    var el = $('tflag'); if (u && el) { el.src = u; el.hidden = false; }
+    // The same flag heads the Monthly tab, in place of the plain crest.
+    if (u && BN_OK.test(u)) { BNFLAG = u; var ml = document.querySelector('.mhero .mlogo'); if (ml) { ml.className = 'mlogo fl'; ml.innerHTML = '<img src="' + u + '" alt="Welcome banner">'; } }
+  });
   bnUrl('fav', rc).then(function (u) { if (u) { ls.set('gw_bn_icon2', u); bnIcon(u); } });
 }
 // Browser tab icon: our tab-icon picture (bnFav), kept from the last visit so it shows straight away.
