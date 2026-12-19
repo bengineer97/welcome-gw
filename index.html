@@ -149,6 +149,8 @@ details.how{margin:10px 0 0}
 .rgrid:not(.one) .tiles{flex:1;grid-auto-rows:1fr}
 .rgrid:not(.one) .tile{display:flex;flex-direction:column;justify-content:center}
 .rgrid:not(.one) .tile .tv{font-size:20px}
+.tb{display:flex;gap:2px;height:6px;border-radius:3px;background:var(--bd2);margin-top:8px;overflow:hidden}
+.tb i{display:block;height:100%}
 .rgrid:not(.one) .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rbox.more>div:first-child{margin-top:0!important}
 .rhead .lgsw{margin:0;gap:4px}
@@ -369,7 +371,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 's';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below)
+var UI_BUILD = 't';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -1153,16 +1155,16 @@ function resHead(r) {
   var size = r.size || 30;
   var h = '<div class="rhead"><div style="font-size:14px"><b>' + esc(fmtDay(r.date)) + '</b>' + (r.clan ? ' <span class="k">vs</span> <b style="font-weight:500">' + esc(r.clan) + '</b>' : '') +
     (r.live ? ' <span class="k" style="font-size:12px">· in progress</span>' : '') + '</div>' + resTag(r, true) + '</div>';
-  var tile = function (lab, val, of) { return '<div class="tile"><div class="tl">' + lab + '</div><div class="tv">' + val + (of ? ' <small>/ ' + of + '</small>' : '') + '</div></div>'; };
+  // Each tile has a small meter: the score as our share against theirs, the others out of the map size.
+  var bar = function (segs) { return '<div class="tb">' + segs.map(function (x) { return '<i style="width:' + Math.max(0, Math.min(100, x[0])) + '%;background:' + x[1] + '"></i>'; }).join('') + '</div>'; };
+  var of = function (v, c) { return v == null ? '' : bar([[v * 100 / size, c]]); };
+  var tile = function (lab, val, ofN, meter) { return '<div class="tile"><div class="tl">' + lab + '</div><div class="tv">' + val + (ofN ? ' <small>/ ' + ofN + '</small>' : '') + '</div>' + (meter || '') + '</div>'; };
+  var tot = (r.pts || 0) + (r.epts || 0);
   h += '<div class="tiles">' +
-    tile('Score', r.pts != null ? r.pts + ' <small>–</small> ' + r.epts : '–') +
-    tile('Their map cleared', r.cE, size) +
-    tile('Our walls lost', r.cO, size) +
-    tile('Attacks used', r.used, size) + '</div>';
-  return h;
-}
-function resMore(r) {
-  var h = '';
+    tile('Score', r.pts != null ? r.pts + ' <small>–</small> ' + r.epts : '–', 0, r.pts != null && tot ? bar([[r.pts * 100 / tot, '#F0C46A'], [r.epts * 100 / tot, '#C9646C']]) : '') +
+    tile('Their map cleared', r.cE, size, of(r.cE, '#6FB04A')) +
+    tile('Our walls lost', r.cO, size, of(r.cO, '#C9646C')) +
+    tile('Attacks used', r.used, size, of(r.used, '#4F8BC4')) + '</div>';
   // Shout-outs: praise only.
   var bits = [], full = (r.full || []).map(nm), buzz = (r.buzz || []).map(nm);
   if (full.length) bits.push(esc(list(full)) + (full.length > 1 ? ' won both attacks' : ' won both attacks'));
@@ -1170,6 +1172,10 @@ function resMore(r) {
   if (r.open) bits.push(esc(nm(r.open)) + ' opened the day');
   if (r.best && r.best.held) bits.push(esc(nm(r.best.uid)) + '’s wall ' + (r.best.fell ? 'held ' + r.best.held + ' attack' + (r.best.held > 1 ? 's' : '') + ' before it fell' : 'held all day (' + r.best.faced + ' attack' + (r.best.faced > 1 ? 's' : '') + ')'));
   if (bits.length) h += '<div class="shout"><span class="lab">Shout-outs:</span> ' + bits.join(' · ') + '</div>';
+  return h;
+}
+function resMore(r) {
+  var h = '';
   h += timesHtml(r);
   var g = '';
   if (r.best && r.best.u) g += '<div class="gl">Our best wall</div><div>' + teamHtml(r.best.u) + '</div><div class="gs"><span class="k">' + esc(nm(r.best.uid)) + ' · ' + (r.best.fell ? 'held ' + r.best.held + ' of ' + r.best.faced : 'held all ' + r.best.faced) + '</span></div>';
