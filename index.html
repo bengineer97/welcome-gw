@@ -287,6 +287,41 @@ tr.pick td{background:#2E2A1A}
 .mbadge i{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700}
 .mrec>div:last-child{display:flex;align-items:center}
 @media (max-width:480px){.tgrid:not(.tbest){grid-template-columns:max-content 1fr}.tgrid:not(.tbest) .gl{grid-column:1/-1;margin-bottom:-3px}.tbest{grid-template-columns:max-content 1fr;gap:3px 8px}.tbest .gs{grid-column:2;font-size:12px;margin-bottom:4px}.cgrid{grid-template-columns:1fr}.ag{grid-template-columns:max-content 1fr}.ag .gs{grid-column:2;margin-bottom:4px}.wrap{padding:8px 4px 16px}.card{padding:12px 4px;border-radius:12px}th.d{width:35px}#sig table th:last-child,#sig table td:last-child{width:28px}h1{font-size:18px}.nav{flex-wrap:nowrap;flex:none}.nav button{height:34px}.nav button[aria-label]{width:32px}#cur{padding:0 8px;font-size:12px}#sig table th:first-child,#sig table td:first-child{width:auto;padding-left:4px}.c{width:28px;height:26px}.cnt{padding:1px 2px}.top{flex-wrap:nowrap;align-items:flex-start}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tab{padding:0 10px}}
+.htiles .ts{font-size:11px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbox{margin:12px 4px 0}
+.hbox .ht{font-size:13px;font-weight:700}
+.hleg{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mut);align-items:center}
+.hleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.hleg i.ln{height:4px;width:14px;vertical-align:2px}
+.hwrap{position:relative;display:flex;margin-top:8px}
+.hwrap svg{display:block;flex:none}
+.hsc{overflow-x:auto;overflow-y:hidden;flex:1;min-width:0;scrollbar-width:thin}
+.hsc text,.hax text{font-size:10px;fill:var(--dim);font-family:inherit}
+.hsc .hb{fill:transparent;cursor:pointer}
+.hsc .hb.on{fill:rgba(255,255,255,.07)}
+.htip{position:absolute;z-index:3;top:0;left:0;pointer-events:none;background:#2B2947;border:1px solid var(--fbd);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.htip[hidden]{display:none}
+.htip .k{font-size:11px}
+.hnote{font-size:11px;color:var(--dim);margin-top:6px}
+.hrow{display:grid;gap:8px;align-items:center;width:100%;height:auto;min-height:30px;padding:4px 7px;border:none;border-radius:6px;background:transparent;font-size:13px;text-align:left}
+.hrow+.hrow{margin-top:2px}
+button.hrow:hover{background:rgba(255,255,255,.05)}
+.hrow.hd{min-height:0;font-size:11px;color:var(--dim);padding-top:0;padding-bottom:1px}
+.hrow.wkr{grid-template-columns:54px 46px 76px 34px minmax(0,1fr)}
+.hrow.opr{grid-template-columns:minmax(0,1fr) 30px 40px 54px}
+.hrow .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hrow .el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .now{color:var(--gold);font-weight:700}
+.lgc{font-size:10.5px;font-weight:700;padding:1px 0;border-radius:5px;text-align:center;color:#17162A}
+.pips{display:flex;gap:3px}
+.pips i{width:12px;height:12px;border-radius:3px;background:var(--bd2);display:block}
+.pips i.w{background:#6FB04A} .pips i.l{background:#C9646C}
+.hgrid{align-items:start}
+.hgrid details{margin:4px 0 0}
+@media (max-width:600px){.htiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs .tab{flex:none;margin-bottom:0}}
+.hgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:600px){.hgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -308,6 +343,7 @@ tr.pick td{background:#2E2A1A}
   <div id="gerr"></div>
   <div class="tabs" role="tablist" aria-label="Page sections">
     <button class="tab" role="tab" id="t-res" data-tab="res" aria-controls="res">Results</button>
+    <button class="tab" role="tab" id="t-his" data-tab="his" aria-controls="his">History</button>
     <button class="tab" role="tab" id="t-rec" data-tab="rec" aria-controls="rec">Recommendations</button>
     <button class="tab" role="tab" id="t-sig" data-tab="sig" aria-controls="sig">Schedule <span class="badge" id="sigbadge" style="display:none"></span></button>
     <button class="tab" role="tab" id="t-mon" data-tab="mon" aria-controls="mon">Monthly</button>
@@ -315,6 +351,10 @@ tr.pick td{background:#2E2A1A}
 
   <div class="pane" id="res" role="tabpanel" aria-labelledby="t-res">
     <div id="resbody"><p class="k" style="margin:12px 4px">Loading…</p></div>
+  </div>
+
+  <div class="pane" id="his" role="tabpanel" aria-labelledby="t-his" hidden>
+    <div id="hisbody"><p class="k" style="margin:12px 4px">Loading…</p></div>
   </div>
 
   <div class="pane" id="rec" role="tabpanel" aria-labelledby="t-rec" hidden>
@@ -371,10 +411,10 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>var INIT = null;</script>
 <script>
 var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 't';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them)
+var UI_BUILD = 'u';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
-var TAB = ({ res: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
+var TAB = ({ res: 1, his: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
 var SEL = /^\d{4}-\d{2}-\d{2}$/.test(Q.get('d') || '') ? Q.get('d') : '';   // selected war day (date) on the Results tab
 var IC = {
   sig: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#F0C46A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg>',
@@ -457,6 +497,7 @@ function load(week, quiet) {
 function got(s, stale) {
   S = s;
   fresh = !stale;
+  if (!stale) hisTake(s);
   if (!stale && s.isCurrent) ls.set('gw_cache', JSON.stringify(s));
   if (!stale) $('gerr').textContent = '';
   $('title').textContent = s.title;
@@ -481,7 +522,7 @@ function got(s, stale) {
 // ---------- tabs ----------
 function setTab(t, push) {
   TAB = t;
-  ['res', 'rec', 'sig', 'mon'].forEach(function (k) {
+  ['res', 'his', 'rec', 'sig', 'mon'].forEach(function (k) {
     $(k).hidden = k !== t;
     $('t-' + k).setAttribute('aria-selected', k === t ? 'true' : 'false');
     $('t-' + k).tabIndex = k === t ? 0 : -1;
@@ -489,6 +530,9 @@ function setTab(t, push) {
   $('copy').style.display = me && t === 'sig' ? '' : 'none';
   $('pin').style.display = S && S.pinRequired && t === 'sig' ? '' : 'none';
   if (t === 'sig') $('gerr').textContent = '';
+  var tb = $('t-' + t), row = tb.parentNode;   // on a phone the tabs are one line that scrolls: keep the open one in view
+  if (row.scrollWidth > row.clientWidth) row.scrollLeft += tb.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - tb.offsetWidth) / 2;
+  if (t === 'his') hisShow();
   if (push) setUrl();
 }
 function setUrl() {
@@ -505,7 +549,7 @@ function setUrl() {
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
   b.addEventListener('click', function () { setTab(b.dataset.tab, true); });
   b.addEventListener('keydown', function (e) {
-    var order = ['res', 'rec', 'sig', 'mon'], i = order.indexOf(b.dataset.tab);
+    var order = ['res', 'his', 'rec', 'sig', 'mon'], i = order.indexOf(b.dataset.tab);
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       var n = order[(i + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
       setTab(n, true); $('t-' + n).focus(); e.preventDefault();
@@ -1220,6 +1264,239 @@ function memberTable(r) {
 // ---------- Recommendations tab ----------
 // Guild best: top hero and titan lineups on record (5 each), shown to everyone. Compact like
 // Your defense (4.2k): one headline per lineup, one short line, the long notes folded under Details.
+// ---------- History tab ----------
+// Every war day on record: how much each day was won or lost by, week by week, and the guilds met.
+// Built from the same week data the Results tab reads, one request per past week, newest first. What was read is
+// kept in this browser (gw_his1), so a later visit re-reads only the newest three weeks, the ones that can still change.
+var HIS = { days: {}, got: {}, seen: {}, busy: false, err: '', done: false }, HKEY = 'gw_his1';
+var HM = ({ used: 1, cE: 1, cO: 1 })[ls.get('gw_his_m')] ? ls.get('gw_his_m') : 'used', HALL = false, HACT = { c: '', i: -1 };
+var HMET = { used: ['Attacks used', '#4F8BC4'], cE: ['Their map cleared', '#6FB04A'], cO: ['Our walls lost', '#C9646C'] };
+var LGC = { 1: '#F0C46A', 2: '#C9CED6', 3: '#C98B5A' };
+(function () { try { var o = JSON.parse(ls.get(HKEY) || 'null'); if (o && o.v === 1 && o.days && o.got) { HIS.days = o.days; HIS.got = o.got; } } catch (e) {} })();
+function hisSave() { ls.set(HKEY, JSON.stringify({ v: 1, days: HIS.days, got: HIS.got })); }
+function mondayOf(ds) { return addDays(ds, -((new Date(ds + 'T12:00:00Z').getUTCDay() + 6) % 7)); }
+function hisCur() { return S.isCurrent ? S.week : mondayOf(/^\d{4}-\d{2}-\d{2}$/.test(S.todayDate || '') ? S.todayDate : new Date().toISOString().slice(0, 10)); }
+// Keep the finished war days of one week's data (a day still in progress has partial numbers).
+function hisTake(s) {
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s.week || '')) return;
+  var n = 0;
+  Object.keys(HIS.days).forEach(function (k) { if (HIS.days[k].wk === s.week) delete HIS.days[k]; });
+  (s.results || []).forEach(function (r) {
+    if (!r || !r.date || r.live) return;
+    var c = { k: String(r.dk || r.date), date: r.date, d: r.d || '', wk: s.week, clan: r.clan || '', pts: r.pts, epts: r.epts, win: r.win,
+      lg: r.lg != null ? +r.lg : r.st && r.st.my != null ? +r.st.my : null, size: r.size || 0, used: r.used, cE: r.cE, cO: r.cO };
+    if (standHas(r)) {
+      var T = r.st.L[String(r.st.my)], self = String(r.st.self || '');
+      if (T) T.r.forEach(function (x) { if (self ? String(x[0]) === self : (T.c || {})[x[0]] === 'Welcome') { c.pl = x[1]; c.lp = x[2]; c.ln = T.r.length; } });
+    }
+    HIS.days[c.k] = c; n++;
+  });
+  HIS.got[s.week] = [n, Date.now()];
+  HIS.seen[s.week] = 1;
+}
+// A week already read counts as known: for good once it is three weeks old and has war days, for half an hour
+// while it is one of the newest three, and for three days when it came back empty.
+function hisKnown(wk, cur) {
+  if (HIS.seen[wk]) return true;
+  var g = HIS.got[wk], age = g ? Date.now() - g[1] : 0;
+  if (!g) return false;
+  if (wk >= addDays(cur, -14)) return age < 30 * 60000;
+  return g[0] > 0 || age < 3 * 86400000;
+}
+// Walk back from this week, three weeks at a time, until three weeks in a row have no war days.
+function hisLoad() {
+  if (HIS.busy || !S) return;
+  var cur = hisCur(), need = [], empty = 0;
+  for (var i = 0; i < 40 && need.length < 3 && empty < 3; i++) {
+    var wk = addDays(cur, -7 * i);
+    if (!hisKnown(wk, cur)) { need.push(wk); empty = 0; continue; }
+    empty = (HIS.got[wk] || [0])[0] ? 0 : empty + 1;
+  }
+  if (!need.length) { if (!HIS.done) { HIS.done = true; hisSave(); renderHis(); } return; }
+  HIS.busy = true; HIS.err = ''; HIS.done = false;
+  renderHis();
+  Promise.all(need.map(function (wk) {
+    return fetch(API_URL + '?api=week&week=' + encodeURIComponent(wk)).then(function (r) { return r.json(); }).then(function (s) {
+      if (!s || s.ok === false || !s.week) throw new Error('no data');
+      hisTake(s);
+      if (s.week !== wk) { HIS.got[wk] = [0, Date.now()]; HIS.seen[wk] = 1; }
+      return true;
+    }).catch(function () { return false; });
+  })).then(function (ok) {
+    HIS.busy = false; hisSave();
+    if (ok.indexOf(false) >= 0) { HIS.err = 'Could not load the older weeks.'; renderHis(); return; }   // stop here; Try again picks it up
+    renderHis(); hisLoad();
+  });
+}
+function hisDays() {
+  return Object.keys(HIS.days).map(function (k) { return HIS.days[k]; })
+    .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.k < b.k ? -1 : 1; });
+}
+function hisShow() { if (S) { renderHis(); hisLoad(); } }
+function hisOpen(wk, date) {
+  SEL = date || '';
+  setTab('res', false);
+  if (S && S.week === wk) renderRes(); else load(wk);
+  setUrl();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+function hsd(ds) { var p = String(ds).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+function hnum(n) { return Math.round(n).toLocaleString(); }
+function hsign(n) { return (n > 0 ? '+' : n < 0 ? '\u2212' : '') + hnum(Math.abs(n)); }
+function hmarg(d) { return d.pts != null && d.epts != null ? d.pts - d.epts : null; }
+function hstep(x) { var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)), m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+// One bar per war day, weeks set apart, a strip under each week in its league colour. o = {id, h, val, col, div, pct, avg}
+function hisPlot(D, o, W) {
+  var AX = 40, G = 8, top = 8, bot = 26, plotW = Math.max(120, W - AX);
+  var wkOf = [], wks = [];
+  D.forEach(function (d, i) { if (!wks.length || wks[wks.length - 1].wk !== d.wk) wks.push({ wk: d.wk, a: i, b: i }); else wks[wks.length - 1].b = i; wkOf.push(wks.length - 1); });
+  var slot = Math.max(8, Math.min(34, (plotW - G * (wks.length - 1) - 4) / D.length)), bw = Math.max(5, Math.min(26, slot - 2));
+  var svgW = Math.max(plotW, Math.ceil(D.length * slot + G * (wks.length - 1) + 4));
+  var X = function (i) { return 2 + i * slot + wkOf[i] * G; };
+  var V = D.map(o.val), hi = 0, lo = 0;
+  V.forEach(function (v) { if (v != null) { hi = Math.max(hi, v); lo = Math.min(lo, v); } });
+  var step, ticks = [];
+  if (o.pct) { hi = 100; lo = 0; step = 50; }
+  else { step = hstep(Math.max(hi, -lo, 1) / 2.5); hi = Math.max(step, Math.ceil(hi / step) * step); lo = o.div ? Math.min(-step, Math.floor(lo / step) * step) : 0; }
+  for (var t = lo; t <= hi + 1e-9; t += step) ticks.push(t);
+  var ph = o.h - top - bot, Y = function (v) { return top + (hi - v) * ph / (hi - lo); }, y0 = Y(0);
+  var lab = function (t) { return o.pct ? t + '%' : o.div ? hsign(t) : hnum(t); };
+  var ax = '<svg class="hax" width="' + AX + '" height="' + o.h + '" aria-hidden="true">' + ticks.map(function (t) {
+    return '<text x="' + (AX - 6) + '" y="' + (Y(t) + 3.5) + '" text-anchor="end">' + lab(t) + '</text>'; }).join('') + '</svg>';
+  var g = '<svg width="' + svgW + '" height="' + o.h + '" role="img" aria-label="' + esc(o.aria) + '">';
+  ticks.forEach(function (t) { g += '<line x1="0" x2="' + svgW + '" y1="' + Y(t) + '" y2="' + Y(t) + '" stroke="' + (t === 0 ? '#57537A' : 'rgba(255,255,255,.07)') + '" stroke-width="1" shape-rendering="crispEdges"/>'; });
+  var lastLab = -99;
+  wks.forEach(function (w) {
+    var x1 = X(w.a), x2 = X(w.b) + slot, lgs = {}, lg = null, bestN = 0;
+    for (var i = w.a; i <= w.b; i++) if (D[i].lg != null) { lgs[D[i].lg] = (lgs[D[i].lg] || 0) + 1; if (lgs[D[i].lg] > bestN) { bestN = lgs[D[i].lg]; lg = D[i].lg; } }
+    g += '<rect x="' + x1 + '" y="' + (o.h - bot + 5) + '" width="' + (x2 - x1 - 2) + '" height="4" rx="2" fill="' + (LGC[lg] || '#3A3752') + '"/>';
+    var cx = (x1 + x2 - 2) / 2;
+    if (cx - 18 > lastLab) { g += '<text x="' + cx + '" y="' + (o.h - 4) + '" text-anchor="middle">' + esc(hsd(w.wk)) + '</text>'; lastLab = cx + 22; }
+  });
+  D.forEach(function (d, i) {
+    var v = V[i], x = X(i) + (slot - 2 - bw) / 2;
+    if (v == null) { g += '<circle cx="' + (x + bw / 2) + '" cy="' + y0 + '" r="2" fill="#6B6788"/>'; return; }
+    var y = Y(v), hgt = Math.abs(y - y0);
+    if (hgt < 1.5) { g += '<rect x="' + x + '" y="' + (y0 - 1) + '" width="' + bw + '" height="2" fill="' + o.col(d) + '"/>'; return; }
+    var r = Math.min(3, bw / 2, hgt), s = v >= 0 ? 1 : -1;
+    g += '<path d="M' + x + ',' + y0 + 'V' + (y + s * r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + y + ' ' + (x + bw) + ',' + (y + s * r) + 'V' + y0 + 'Z" fill="' + o.col(d) + '"/>';
+  });
+  if (o.avg != null) g += '<line x1="0" x2="' + svgW + '" y1="' + Y(o.avg) + '" y2="' + Y(o.avg) + '" stroke="#ECE8DD" stroke-opacity=".55" stroke-width="1" stroke-dasharray="4 4"/>';
+  D.forEach(function (d, i) { g += '<rect class="hb" data-i="' + i + '" x="' + (X(i) - 1) + '" y="0" width="' + slot + '" height="' + (o.h - bot + 2) + '"/>'; });
+  return '<div class="hwrap" data-c="' + o.id + '">' + ax + '<div class="hsc">' + g + '</svg></div><div class="htip" hidden></div></div>';
+}
+function hisTip(d) {
+  var m = hmarg(d), sz = d.size || 0, of = function (v) { return v == null ? '\u2013' : v + (sz ? '/' + sz : ''); };
+  return '<b>' + esc(fmtDay(d.date)) + '</b>' + (d.clan ? ' <span class="k">vs</span> ' + esc(d.clan) : '') + '<br>' +
+    (m == null ? '<span class="k">score not on record</span>' : hnum(d.pts) + ' \u2013 ' + hnum(d.epts) + ' \u00b7 <b style="color:' + (d.win === 1 ? 'var(--grnt)' : d.win === 0 ? 'var(--redt)' : 'var(--mut)') + '">' +
+      (d.win === 1 ? 'WIN by ' + hnum(m) : d.win === 0 ? 'LOSS by ' + hnum(-m) : 'DRAW') + '</b>') +
+    '<br><span class="k">attacks ' + of(d.used) + ' \u00b7 cleared ' + of(d.cE) + ' \u00b7 walls lost ' + of(d.cO) + '</span>';
+}
+function renderHis() {
+  var box = $('hisbody');
+  if (!box || TAB !== 'his' || !S) return;
+  var D = hisDays(), W = Math.max(240, box.clientWidth - 8 - 26);
+  // Nothing new since the last draw: leave it alone, so the minute-by-minute refresh does not move the charts.
+  var sig = JSON.stringify([D, W, HM, HIS.busy, HIS.err, HIS.done, S.week, S.isCurrent]);
+  if (box._sig === sig) return;
+  box._sig = sig;
+  var state = HIS.busy ? ' \u00b7 loading older weeks\u2026' : '';
+  if (!D.length) {
+    box.innerHTML = '<p class="k" style="margin:12px 4px">' + (HIS.busy || !HIS.done && !HIS.err ? 'Loading\u2026' : HIS.err ? esc(HIS.err) + ' <button class="lnk" id="hretry">Try again</button>' : 'No war results on record yet.') + '</p>';
+    if ($('hretry')) $('hretry').onclick = function () { hisLoad(); renderHis(); };
+    return;
+  }
+  var done = D.filter(function (d) { return d.win === 1 || d.win === 0; });
+  var w = done.filter(function (d) { return d.win === 1; }).length, l = done.length - w;
+  var run = 0, runW = null, best = 0, cur = 0;
+  for (var i = done.length - 1; i >= 0; i--) { if (runW === null) runW = done[i].win; if (done[i].win !== runW) break; run++; }
+  done.forEach(function (d) { cur = d.win === 1 ? cur + 1 : 0; best = Math.max(best, cur); });
+  var sc = D.filter(function (d) { return hmarg(d) != null; }), sp = 0, se = 0, top = null;
+  sc.forEach(function (d) { sp += d.pts; se += d.epts; if (d.win === 1 && (!top || hmarg(d) > hmarg(top))) top = d; });
+  var tile = function (lab, val, sub, meter) { return '<div class="tile"><div class="tl">' + lab + '</div><div class="tv">' + val + '</div>' + (meter || '') + '<div class="ts">' + sub + '</div></div>'; };
+  var h = '<div class="rhead" style="margin:12px 4px 0"><span class="sec" style="margin:0">GW history</span><span class="k" style="font-size:13px">' +
+    D.length + ' war day' + (D.length > 1 ? 's' : '') + ' since ' + esc(hsd(D[0].date)) + state + '</span></div>';
+  if (HIS.err) h += '<div class="k" style="margin:6px 4px 0;font-size:12px">' + esc(HIS.err) + ' <button class="lnk" id="hretry">Try again</button></div>';
+  h += '<div class="tiles htiles" style="margin-left:4px;margin-right:4px">' +
+    tile('Record', done.length ? w + ' <small>\u2013</small> ' + l : '\u2013', done.length ? Math.round(100 * w / done.length) + '% of war days won' : '&nbsp;',
+      done.length ? '<div class="tb"><i style="width:' + (100 * w / done.length) + '%;background:#6FB04A"></i><i style="width:' + (100 * l / done.length) + '%;background:#C9646C"></i></div>' : '') +
+    tile('Right now', run ? run + ' <small>' + (runW === 1 ? 'win' : 'loss') + (run > 1 ? (runW === 1 ? 's' : 'es') : '') + ' in a row</small>' : '\u2013', best ? 'longest winning run: ' + best : '&nbsp;') +
+    tile('Average score', sc.length ? hnum(sp / sc.length) + ' <small>\u2013</small> ' + hnum(se / sc.length) : '\u2013', 'ours \u2013 theirs, per war day') +
+    tile('Biggest win', top ? hsign(hmarg(top)) : '\u2013', top ? esc('vs ' + (top.clan || '?') + ' \u00b7 ' + hsd(top.date)) : '&nbsp;') + '</div>';
+  // Chart 1: the margin of each war day.
+  var lgSeen = {}, leg = '<span><i style="background:#6FB04A"></i>win</span><span><i style="background:#C9646C"></i>loss</span>';
+  D.forEach(function (d) { if (d.lg != null) lgSeen[d.lg] = 1; });
+  [1, 2, 3].forEach(function (n) { if (lgSeen[n]) leg += '<span><i class="ln" style="background:' + LGC[n] + '"></i>' + LGN[n].toLowerCase() + ' week</span>'; });
+  h += '<div class="rbox hbox"><div class="rhead"><span class="ht">Won or lost by <span class="k" style="font-weight:400">\u00b7 our points minus theirs, each war day</span></span><span class="hleg">' + leg + '</span></div>' +
+    hisPlot(D, { id: 'm', h: 190, div: true, val: hmarg, col: function (d) { return hmarg(d) >= 0 ? '#6FB04A' : '#C9646C'; }, aria: 'Bar chart: points won or lost by on each war day. The same numbers are in the week list below.' }, W) + '</div>';
+  // Chart 2: one count per war day, as a share of the map.
+  var pv = function (d) { return d[HM] != null && d.size ? Math.min(100, 100 * d[HM] / d.size) : null; }, ps = D.map(pv).filter(function (v) { return v != null; });
+  var avg = ps.length ? ps.reduce(function (a, b) { return a + b; }, 0) / ps.length : null;
+  h += '<div class="rbox hbox"><div class="rhead"><span class="ht">' + HMET[HM][0] + ' <span class="k" style="font-weight:400">\u00b7 share of the map, each war day' + (avg != null ? ' \u00b7 average ' + Math.round(avg) + '% (dashed)' : '') + '</span></span>' +
+    '<span class="lgsw">' + Object.keys(HMET).map(function (k) { return '<button data-hm="' + k + '"' + (k === HM ? ' class="on" aria-pressed="true"' : '') + '>' + HMET[k][0] + '</button>'; }).join('') + '</span></div>' +
+    hisPlot(D, { id: 'p', h: 130, pct: true, avg: avg, val: pv, col: function () { return HMET[HM][1]; }, aria: 'Bar chart: ' + HMET[HM][0].toLowerCase() + ' on each war day, as a share of the map.' }, W) +
+    '<div class="hnote">Point at a day for its numbers. Click it, or a week below, to open it on Results.</div></div>';
+  // Week by week, newest first.
+  var wks = [], byW = {};
+  D.forEach(function (d) { if (!byW[d.wk]) wks.push(byW[d.wk] = { wk: d.wk, d: [] }); byW[d.wk].d.push(d); });
+  wks.reverse();
+  var anyPl = D.some(function (d) { return d.pl != null; }), thisWk = hisCur();
+  var wrow = function (x) {
+    var ww = 0, wl = 0, lg = null, pl = null;
+    x.d.forEach(function (d) { if (d.win === 1) ww++; else if (d.win === 0) wl++; if (d.lg != null) lg = d.lg; if (d.pl != null) pl = d; });
+    return '<button class="hrow wkr" data-wk="' + x.wk + '" aria-label="' + esc('Week of ' + hsd(x.wk) + ': ' + ww + ' won, ' + wl + ' lost. Open on Results.') + '"><span class="' + (x.wk === thisWk ? 'now' : '') + '">' + esc(hsd(x.wk)) + '</span>' +
+      (lg != null && LGN[lg] ? '<span class="lgc" style="background:' + LGC[lg] + '">' + LGN[lg] + '</span>' : '<span></span>') +
+      '<span class="pips">' + x.d.map(function (d) { return '<i class="' + (d.win === 1 ? 'w' : d.win === 0 ? 'l' : '') + '" title="' + esc(d.d + ': ' + (d.win === 1 ? 'won' : d.win === 0 ? 'lost' : 'no score') + (d.clan ? ' vs ' + d.clan : '')) + '"></i>'; }).join('') + '</span>' +
+      '<span class="r"><b>' + ww + '\u2013' + wl + '</b></span><span class="r k">' + (pl ? mord(pl.pl) + ' of ' + pl.ln + ' \u00b7 ' + hnum(pl.lp) + ' pts' : anyPl ? '\u2013' : '') + '</span></button>';
+  };
+  var WSHOW = 10, wl2 = '<div class="hrow wkr hd"><span>Week of</span><span>League</span><span>War days</span><span class="r">W\u2013L</span><span class="r">' + (anyPl ? 'Place' : '') + '</span></div>' +
+    wks.slice(0, WSHOW).map(wrow).join('') + (wks.length > WSHOW ? '<details' + (HALL ? ' open' : '') + ' id="hallw"><summary>All ' + wks.length + ' weeks</summary>' + wks.slice(WSHOW).map(wrow).join('') + '</details>' : '');
+  // Guilds met, most often first.
+  var ops = [], byO = {};
+  D.forEach(function (d) {
+    if (!d.clan) return;
+    var o = byO[d.clan]; if (!o) ops.push(o = byO[d.clan] = { n: d.clan, c: 0, w: 0, l: 0, last: '' });
+    o.c++; if (d.win === 1) o.w++; else if (d.win === 0) o.l++; if (d.date > o.last) o.last = d.date;
+  });
+  ops.sort(function (a, b) { return b.c - a.c || (a.last < b.last ? 1 : -1); });
+  var orow = function (o) { return '<div class="hrow opr"><span class="el" title="' + esc(o.n) + '">' + esc(o.n) + '</span><span class="r">' + o.c + '\u00d7</span><span class="r"><b>' + o.w + '\u2013' + o.l + '</b></span><span class="r k">' + esc(hsd(o.last)) + '</span></div>'; };
+  var OSHOW = Math.max(5, Math.min(10, wks.length)), ol = '<div class="hrow opr hd"><span>Guild</span><span class="r">Met</span><span class="r">W\u2013L</span><span class="r">Last</span></div>' +
+    ops.slice(0, OSHOW).map(orow).join('') + (ops.length > OSHOW ? '<details><summary>All ' + ops.length + ' guilds</summary>' + ops.slice(OSHOW).map(orow).join('') + '</details>' : '');
+  h += '<div class="rgrid hgrid"><div class="rbox"><div class="ht" style="margin-bottom:8px">Week by week</div>' + wl2 + '</div>' +
+    '<div class="rbox"><div class="ht" style="margin-bottom:8px">Guilds we met</div>' + ol + '</div></div>';
+  box.innerHTML = h;
+  if ($('hretry')) $('hretry').onclick = function () { hisLoad(); renderHis(); };
+  if ($('hallw')) $('hallw').ontoggle = function () { HALL = this.open; };
+  Array.prototype.forEach.call(box.querySelectorAll('[data-hm]'), function (b) { b.onclick = function () { HM = b.dataset.hm; ls.set('gw_his_m', HM); renderHis(); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('.wkr[data-wk]'), function (b) { b.onclick = function () { hisOpen(b.dataset.wk, ''); }; });
+  Array.prototype.forEach.call(box.querySelectorAll('.hwrap'), function (wrap) {
+    var scr = wrap.querySelector('.hsc'), tip = wrap.querySelector('.htip'), c = wrap.dataset.c;
+    scr.scrollLeft = scr.scrollWidth;   // newest war days in view
+    var show = function (el) {
+      var i = +el.dataset.i, d = D[i];
+      Array.prototype.forEach.call(wrap.querySelectorAll('.hb.on'), function (x) { x.classList.remove('on'); });
+      el.classList.add('on');
+      HACT = { c: c, i: i };
+      tip.innerHTML = hisTip(d); tip.hidden = false;
+      // Beside the day when there is room (right first, then left), else above the chart.
+      var wr = wrap.getBoundingClientRect(), er = el.getBoundingClientRect(), tw = tip.offsetWidth, x1 = er.left - wr.left, x2 = x1 + er.width;
+      var side = x2 + 8 + tw <= wr.width ? x2 + 8 : x1 - 8 - tw >= 0 ? x1 - 8 - tw : null;
+      tip.style.left = (side != null ? side : Math.max(0, Math.min(wr.width - tw, (x1 + x2) / 2 - tw / 2))) + 'px';
+      tip.style.top = (side != null ? 4 : -tip.offsetHeight - 2) + 'px';
+    };
+    var hide = function () { Array.prototype.forEach.call(wrap.querySelectorAll('.hb.on'), function (x) { x.classList.remove('on'); }); tip.hidden = true; HACT = { c: '', i: -1 }; };
+    Array.prototype.forEach.call(wrap.querySelectorAll('.hb'), function (el) {
+      el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(el); });
+      el.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') hide(); });
+      // Mouse: the day is already showing, so a click opens it. Touch: the first tap shows it, the second opens it.
+      el.addEventListener('click', function () { var d = D[+el.dataset.i]; if (HACT.c === c && HACT.i === +el.dataset.i) hisOpen(d.wk, d.date); else show(el); });
+    });
+    scr.addEventListener('scroll', function () { if (!tip.hidden) hide(); });
+  });
+}
+var HRZ = 0;
+window.addEventListener('resize', function () { clearTimeout(HRZ); HRZ = setTimeout(function () { if (TAB === 'his') renderHis(); }, 150); });
+
 function renderBest() {
   var b = S.best, box = $('bestbox');
   if (!b || (!(b.hero || []).length && !(b.titan || []).length)) { box.style.display = 'none'; return; }
