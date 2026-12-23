@@ -462,7 +462,7 @@ button.hv{height:34px;padding:0 12px;font-size:12px;font-weight:700}button.hv.go
 var UI_VERSION = '4.3';   // the page's own version; a letter in UI_BUILD marks a small revision of it (4.3a, 4.3b ...)
 var SERVER_NEEDED = '4.2';   // lowest VERSION of Code.gs this page works with; a newer one is fine
 function verNum(v) { var p = String(v).split('.'); return (+p[0] || 0) * 1000 + (+p[1] || 0); }
-var UI_BUILD = 'h';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are; 4.3a = Build next: the hero and titan that gets a member closest to the meta teams (bn); barely tested counters are dimmed instead of labelled; 4.3b = Have it: a member can say they already own a Build next pick we have never seen in a fight, S.have; 4.3c = the tabs stay put: the PIN, Same as last week and messages moved below them, the picker at the top right keeps its place and width; 4.3d = faster start: the week is asked for first, the rest waits for it, History in one request; 4.3e to h = visit counts)
+var UI_BUILD = 'i';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are; 4.3a = Build next: the hero and titan that gets a member closest to the meta teams (bn); barely tested counters are dimmed instead of labelled; 4.3b = Have it: a member can say they already own a Build next pick we have never seen in a fight, S.have; 4.3c = the tabs stay put: the PIN, Same as last week and messages moved below them, the picker at the top right keeps its place and width; 4.3d = faster start: the week is asked for first, the rest waits for it, History in one request; 4.3e to i = visit counts)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, his: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -2103,11 +2103,32 @@ function weekAhead() {
 // Visit counts: each browser adds one per day for the page and one per tab it stays on for a few seconds. Only the tab's
 // name goes out. What this browser has already counted today (gw_views) and that it was here before (gw_vis) is kept here, so nothing
 // has to identify it.
-// Not counted while the owner's name is picked. If the back end can't take it, it is not tried again until a reload.
-var VWOWN = '271412867', VWT = '', VWOFF = false;
+// The owner's own devices are kept apart: opening the page once with ?mine=1 marks a device (gw_own; ?mine=0 undoes it), and
+// then every page open and tab is listed as the owner's. An unmarked browser is not counted while the owner's name is picked. If the back end can't take it, it is not tried again until a reload.
+var VWOWN = '271412867', VWT = '', VWOFF = false, VWLAST = '';
+(function () {
+  try {
+    var u = new URL(location.href), v = u.searchParams.get('mine');
+    if (v !== '1' && v !== '0') return;
+    ls.set('gw_own', v === '1' ? '1' : '');
+    u.searchParams.delete('mine');   // so a copied link does not mark someone else's device
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    setTimeout(function () { alert(v === '1' ? 'This device is marked as yours. Your visits are kept separate.' : 'This device is no longer marked as yours.'); }, 300);
+  } catch (e) {}
+})();
+function vwSend(o) {
+  o.action = 'view'; o.tab = TAB;
+  fetch(API_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
+    .then(function (r) { return r.json(); }).then(function (x) { if (!x || !x.ok) VWOFF = true; }).catch(function () { VWOFF = true; });
+}
 setInterval(function () {
-  if (VWOFF || !S || document.visibilityState !== 'visible' || me === VWOWN) { VWT = ''; return; }
+  if (VWOFF || !S || document.visibilityState !== 'visible' || me === VWOWN && !ls.get('gw_own')) { VWT = ''; return; }
   if (VWT !== TAB) { VWT = TAB; return; }   // two looks in a row on the same tab
+  if (ls.get('gw_own')) {
+    if (VWLAST === TAB || verNum(S.version || 0) < verNum('4.4')) return;   // an older back end would count it as a visitor
+    vwSend({ own: true, first: !VWLAST }); VWLAST = TAB;
+    return;
+  }
   var day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }), c = null;
   try { c = JSON.parse(ls.get('gw_views') || 'null'); } catch (e) {}
   if (!c || c.d !== day || !Array.isArray(c.t)) c = { d: day, t: [] };
@@ -2115,8 +2136,7 @@ setInterval(function () {
   var first = !c.t.length, never = !ls.get('gw_vis');
   c.t.push(TAB); ls.set('gw_views', JSON.stringify(c)); ls.set('gw_vis', '1');
   if (!ls.get('gw_views')) { VWOFF = true; return; }   // storage blocked: it would count again and again
-  fetch(API_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'view', tab: TAB, first: first, fresh: never }) })
-    .then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.ok) VWOFF = true; }).catch(function () { VWOFF = true; });
+  vwSend({ first: first, fresh: never });
 }, 2000);
 setInterval(function () { if (!busy && !pending && S && document.visibilityState === 'visible') load(S.week, true); }, 60000);
 </script>
