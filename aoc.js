@@ -3,7 +3,7 @@
 // Data: the back end's ?api=aoc (newest event, or &ev=<id>), pushed once a day from MidAm's game.
 (function () {
   'use strict';
-  var AOC_VER = '1.2';
+  var AOC_VER = '1.3';
   var A = null, AID = '', AV = 'hi', AW = 'all', AF = 'all', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '', ACACHE = {}, AEV = [];
   var VIEWS = [['hi', 'Highlights'], ['st', 'Standings'], ['mem', 'Members'], ['act', 'All attacks'], ['tm', 'Teams']];
   var COL = ['#4F8BC4', '#C9646C', '#8FBF6A', '#B08AD8', '#5FC1C1', '#D89A5A', '#ABA698'];
@@ -73,7 +73,7 @@
   };
   // Loading sign (index.html 4.2z and later).
   if (typeof LD === 'object') LD.aoc = function () { return !ALOAD ? null : A ? {} : { t: 'Loading ' + (AID ? aocName(AID) : 'the latest AoC') + '\u2026' }; };
-  function aocName(id) { return 'AoC ' + new Date(id + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
+  function aocName(id) { return 'AoC ' + new Date(id + 'T12:00:00').toLocaleDateString(undefined, id.slice(0, 4) === String(new Date().getFullYear()) ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); }
   tb.addEventListener('click', function () { setTab('aoc', true); });
   tb.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') { setTab('mon', true); document.getElementById('t-mon').focus(); e.preventDefault(); }
@@ -422,4 +422,8 @@
   if (/^(me|\d+)$/.test(q('ap') || '')) AW = q('ap');
   if (/^\d{4}-\d{2}-\d{2}$/.test(q('ae') || '')) AID = q('ae');
   if (q('tab') === 'aoc') setTab('aoc', false);
+  // Pointing at the tab is enough to start reading, and the newest AoC is read ahead once the page has settled.
+  function ahead() { if (!A && !ALOAD) aocLoad(AID); }
+  tb.addEventListener('pointerenter', ahead);
+  setTimeout(function () { var n = navigator.connection; if (!(n && n.saveData)) ahead(); }, 5000);
 })();
