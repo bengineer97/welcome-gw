@@ -31,9 +31,12 @@ button:hover{border-color:var(--mebd)}
 #msg.err{color:var(--outtx)} #msg.ok{color:var(--grnt)}
 #gerr{font-size:13px;margin:8px 4px 0;color:var(--outtx)}
 #gerr:empty{display:none}
+html{scrollbar-gutter:stable}
+.thead{min-width:0}.thead>div{min-width:0}.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sigt{padding:0 4px}.sigt>*{margin-top:12px;height:38px;font-size:13px}
 .tabs{display:flex;flex-wrap:wrap;gap:2px;margin:12px 4px 0;border-bottom:1px solid var(--bd2)}
 .tab{height:44px;padding:0 14px;background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;margin-bottom:-1px;color:var(--mut);font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.tab[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold);font-weight:700}
+.tab[aria-selected="true"]{color:var(--gold);border-bottom-color:var(--gold)}
 .tab:hover{border-color:transparent;color:var(--tx)}
 .tab[aria-selected="true"]:hover{border-bottom-color:var(--gold);color:var(--gold)}
 .badge{font-size:10px;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--amb);color:var(--ambt)}
@@ -324,18 +327,19 @@ button.hrow:hover{background:rgba(255,255,255,.05)}
 @media (max-width:600px){.mlogo.fl,.mlogo.fl img{width:44px;height:50px}}
 .hgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
 @media (max-width:600px){.hgrid{grid-template-columns:1fr}}
-.nav{flex-wrap:nowrap}
+.nav{flex-wrap:nowrap;margin:12px 4px 0}
 .nav[hidden]{display:none}
-.nav select{flex:0 1 auto;width:auto;min-width:0;max-width:240px;height:36px;padding:0 8px;font-size:13px}
+.nav #cur{min-width:84px}
+.nav select{flex:0 1 240px;width:240px;min-width:0;height:36px;padding:0 8px;font-size:13px}
 .nav button:disabled{opacity:.35;cursor:default;border-color:var(--fbd)}
-@media (max-width:640px){.top{flex-wrap:wrap}.thead{flex:1 1 100%}.nav{flex:1 1 100%}.nav select{flex:1 1 auto;max-width:none;height:38px}.nav button,.nav button[aria-label]{height:38px}.nav button[aria-label]{width:44px}}
+@media (max-width:640px){.nav select{flex:1 1 auto;height:38px}.nav button,.nav button[aria-label]{height:38px}.nav button[aria-label]{width:44px}}
 .ld{position:relative;height:0;z-index:4}
 .ld i{display:none;position:absolute;left:4px;right:4px;top:-2px;height:3px;overflow:hidden;border-radius:2px;background:var(--bd2)}
 .ld i::after{content:"";position:absolute;top:0;bottom:0;width:35%;border-radius:2px;background:var(--gold);animation:ldrun 1.1s ease-in-out infinite}
-.ld span{display:none;position:absolute;top:22px;left:50%;transform:translateX(-50%);align-items:center;gap:9px;padding:9px 16px;border-radius:999px;background:#2B2947;border:1px solid var(--gold);color:var(--tx);font-size:13px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.ld span{display:none;position:absolute;top:66px;left:50%;transform:translateX(-50%);align-items:center;gap:9px;padding:9px 16px;border-radius:999px;background:#2B2947;border:1px solid var(--gold);color:var(--tx);font-size:13px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .ld span::before{content:"";width:15px;height:15px;border-radius:50%;border:2px solid var(--fbd);border-top-color:var(--gold);animation:ldspin .8s linear infinite}
 .ld.on i{display:block}.ld.big span{display:inline-flex}
-.ld.big~.pane{min-height:90px}
+.ld.big~.pane{min-height:120px}
 .ld.dim~.pane{opacity:.35;pointer-events:none}
 @keyframes ldrun{from{left:-35%}to{left:100%}}
 @keyframes ldspin{to{transform:rotate(360deg)}}
@@ -356,20 +360,11 @@ button.hv{height:34px;padding:0 12px;font-size:12px;font-weight:700}button.hv.go
 <div class="wrap"><div class="card">
   <div class="row top">
     <div class="thead"><img id="tflag" class="tflag" alt="" hidden><div><h1 id="title">GW champions</h1><div class="sub" id="wklabel">Loading…</div></div></div>
-    <div class="row nav">
-      <button id="cur" disabled>This week</button>
-      <button id="prev" aria-label="Previous week">&#8249;</button>
-      <select id="npick" aria-label="Week"></select>
-      <button id="next" aria-label="Next week">&#8250;</button>
-    </div>
   </div>
   <div class="row">
     <label for="who" style="position:absolute;left:-9999px">Who are you?</label>
     <select id="who"><option value="">Who are you?</option></select>
-    <input id="pin" type="password" placeholder="Guild PIN" aria-label="Guild PIN" style="width:110px;display:none">
-    <button id="copy" style="display:none">Same as last week</button>
   </div>
-  <div id="gerr"></div>
   <div class="tabs" role="tablist" aria-label="Page sections">
     <button class="tab" role="tab" id="t-res" data-tab="res" aria-controls="res">Results</button>
     <button class="tab" role="tab" id="t-his" data-tab="his" aria-controls="his">History</button>
@@ -379,6 +374,15 @@ button.hv{height:34px;padding:0 12px;font-size:12px;font-weight:700}button.hv.go
   </div>
 
   <div class="ld on big" id="ld" role="status"><i></i><span id="ldt">Loading…</span></div>
+
+  <!-- Everything that only some tabs have sits below the tabs, so the tabs stay put when switching. -->
+  <div id="gerr"></div>
+  <div class="row nav" hidden>
+    <button id="cur" disabled>This week</button>
+    <button id="prev" aria-label="Previous week">&#8249;</button>
+    <select id="npick" aria-label="Week"></select>
+    <button id="next" aria-label="Next week">&#8250;</button>
+  </div>
 
   <div class="pane" id="res" role="tabpanel" aria-labelledby="t-res">
     <div id="resbody"></div>
@@ -401,6 +405,10 @@ button.hv{height:34px;padding:0 12px;font-size:12px;font-weight:700}button.hv.go
   </div>
 
   <div class="pane" id="sig" role="tabpanel" aria-labelledby="t-sig" hidden>
+    <div class="row sigt">
+      <input id="pin" type="password" placeholder="Guild PIN" aria-label="Guild PIN" style="width:110px;display:none">
+      <button id="copy" style="display:none">Same as last week</button>
+    </div>
     <div id="msg">Pick your name, then click a day: ask off if you hold a signet, or offer to sub if you don't.</div>
     <table><thead id="hd"></thead><tbody id="bd"></tbody></table>
     <div class="notes" id="notes"></div>
@@ -445,7 +453,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>
 var UI_VERSION = '4.3';   // the page's own version; a letter in UI_BUILD marks a small revision of it (4.3a, 4.3b ...)
 var SERVER_NEEDED = '4.2';   // VERSION in Code.gs this page was written for: raise it only when Code.gs has to change too
-var UI_BUILD = 'b';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are; 4.3a = Build next: the hero and titan that gets a member closest to the meta teams (bn); barely tested counters are dimmed instead of labelled; 4.3b = Have it: a member can say they already own a Build next pick we have never seen in a fight, S.have)
+var UI_BUILD = 'c';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are; 4.3a = Build next: the hero and titan that gets a member closest to the meta teams (bn); barely tested counters are dimmed instead of labelled; 4.3b = Have it: a member can say they already own a Build next pick we have never seen in a fight, S.have; 4.3c = the tabs stay put: the picker, the PIN, Same as last week and messages moved below them)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, his: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -642,7 +650,7 @@ function wkLeague(s) { var k = lgOf(s.results || []); if (k == null && s.isCurre
 function subLabel() {
   if (!S) return;
   var t = TAB === 'his' ? 'Every war day on record' : TAB === 'rec' ? 'What to defend and attack with' : TAB === 'mon' ? 'Monthly report' : TAB === 'aoc' ? 'Area of Conquest' :
-    'Week of ' + hsd(S.week) + (S.isCurrent ? ' (this week)' : '') + (wkLeague(S) ? ' · ' + wkLeague(S) : '') + (!fresh ? ' · updating…' : '');
+    (TAB === 'sig' ? 'Signet schedule' : 'Guild War results') + (wkLeague(S) ? ' · ' + wkLeague(S) : '') + (!fresh ? ' · updating…' : '');   // the week itself is in the picker
   $('wklabel').textContent = t;
 }
 
@@ -675,6 +683,10 @@ function setUrl() {
     history.replaceState(null, '', location.pathname + (q.length ? '?' + q.join('&') : ''));
   } catch (e) {}
 }
+// A shorter tab must not pull the page up under the mouse: keep the page at least long enough for where it is scrolled to.
+['click', 'keydown'].forEach(function (ev) {
+  document.querySelector('.tabs').addEventListener(ev, function () { var y = window.scrollY; document.body.style.minHeight = y > 0 ? Math.ceil(y + window.innerHeight) + 'px' : ''; }, true);
+});
 Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
   b.addEventListener('click', function () { setTab(b.dataset.tab, true); });
   b.addEventListener('keydown', function (e) {
