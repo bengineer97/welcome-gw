@@ -340,6 +340,15 @@ button.hrow:hover{background:rgba(255,255,255,.05)}
 @keyframes ldrun{from{left:-35%}to{left:100%}}
 @keyframes ldspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ld i::after{animation-duration:4s}.ld span::before{animation-duration:3s}}
+.bnr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.bnr:last-of-type{border-bottom:none}
+.bnr .bu img.ic,.bnr .bu .chip{width:auto}.bnr .bu img.ic{width:44px;height:44px}
+.bnr .b1{font-size:14px;font-weight:700}.bnr .b1 .k{font-weight:400;font-size:12px}
+.bnr .b2{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.6}
+.hvr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px;font-size:12px}
+button.hv{height:34px;padding:0 12px;font-size:12px;font-weight:700}button.hv.go{border-color:var(--gold);color:var(--gold)}
+.hvl{margin-top:10px;font-size:12px;line-height:1.5}
+.cgrid .thin{opacity:.6}
 @media (max-width:480px){.tgrid.tdef:not(.tbest){display:block}.tgrid.tdef>*{margin-top:5px}.tgrid.tdef .gl{margin:9px 0 0}.tgrid.tdef .gl small{display:inline;margin-left:5px}.tgrid.tdef .gs{margin:3px 0 0}.tgrid.tdef .sep{margin:12px 0 8px}.tgrid.tdef details.more{margin-top:7px}}
 </style>
 </head>
@@ -383,6 +392,7 @@ button.hrow:hover{background:rgba(255,255,255,.05)}
     <div class="sec">Defend</div>
     <div id="pickhint" class="notes" style="display:none">Pick your name above to see your own defense.</div>
     <div id="defbox" class="defbox" style="display:none"></div>
+    <details id="bnbox" class="defbox" style="display:none" open><summary class="bsum">Build next <span class="k">(gets you closer to the meta teams)</span></summary><div id="bnbody"></div></details>
     <details id="bestbox" class="defbox" style="display:none" open><summary class="bsum">Guild best defenses <span class="k">(top hero and titan lineups)</span></summary><div id="bestbody"></div></details>
     <div class="sec">Attack</div>
     <details id="enemybox" class="defbox" style="display:none" open><summary class="bsum" id="enemysum">Today's opponent</summary><div id="enemybody"></div></details>
@@ -424,7 +434,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
       withFailureHandler: function (f) { return runner(ok, f); },
       getWeek: function (week) { done(fetch(API_URL + '?api=week&week=' + encodeURIComponent(week || '')), ok, fail); },
       toggle: function (week, uid, day, pin) { done(post({ action: 'toggle', week: week, uid: uid, day: day, pin: pin }), ok, fail); },
-      copyLast: function (week, uid, pin) { done(post({ action: 'copyLast', week: week, uid: uid, pin: pin }), ok, fail); }
+      copyLast: function (week, uid, pin) { done(post({ action: 'copyLast', week: week, uid: uid, pin: pin }), ok, fail); },
+      saveHave: function (uid, unit, name, k, pin) { done(post({ action: 'have', uid: uid, unit: unit, name: name, k: k, pin: pin }), ok, fail); }
     };
   }
   window.google = { script: { run: runner(null, null) } };
@@ -434,7 +445,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 <script>
 var UI_VERSION = '4.3';   // the page's own version; a letter in UI_BUILD marks a small revision of it (4.3a, 4.3b ...)
 var SERVER_NEEDED = '4.2';   // VERSION in Code.gs this page was written for: raise it only when Code.gs has to change too
-var UI_BUILD = '';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are)
+var UI_BUILD = 'b';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are; 4.3a = Build next: the hero and titan that gets a member closest to the meta teams (bn); barely tested counters are dimmed instead of labelled; 4.3b = Have it: a member can say they already own a Build next pick we have never seen in a fight, S.have)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, his: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -679,6 +690,7 @@ function render() {
   renderSignup();
   renderRes();
   renderDef();
+  renderBuild();
   renderBest();
   renderEnemy();
   renderAtk();
@@ -1675,6 +1687,65 @@ function renderBest() {
   box.style.display = '';
 }
 
+// Build next: bn = up to 2 per kind of [unit, power now in k (0 = never seen on them), power to aim for in k, meta teams using it,
+// meta teams in all, 'd' guild best wall / 'a' good attack team, its place in best / atk, other gaps in that team or ''].
+// [8] = the unit's id. Have it: for a pick we have never seen on them, the member can say they own it and roughly how strong it is.
+// S.have[uid][id] = [power in k, name]; missing on an older back end, and then the button stays away. It counts from the next
+// stats update until a real fight shows the unit.
+var HVO = '', HVE = '';   // the pick whose power choices are open (member + unit), and what went wrong with the last tap
+function renderBuild() {
+  var o = me && (S.suggest || {})[me], box = $('bnbox'), h = '', full = o && o.fullRoster, unseen = false, ask = false;
+  var H = me && S.have && !full ? S.have[me] || {} : {}, on = me && S.have && !full;
+  if (o) [['hero', 'Heroes'], ['titan', 'Titans']].forEach(function (k) {
+    var b = (o[k[0]] || {}).bn;
+    if (!Array.isArray(b)) return;
+    h += '<div class="sec" style="margin:10px 0 0;font-size:13px">' + k[1] + '</div>';
+    if (!b.length) { h += '<div class="k" style="font-size:12px;margin-top:4px">You can already field every meta team. Keep raising the ones you use.</div>'; return; }
+    b.forEach(function (x, i) {
+      var wall = x[5] === 'd', T = (((wall ? S.best : S.atk) || {})[k[0]] || [])[x[6]];
+      var id = x[8], mine = id && H[id], said = mine && (!x[1] || x[1] === mine[0]), can = on && id && (!x[1] || said);
+      if (!x[1] && !full && !said) { unseen = true; if (can) ask = true; }
+      var pow = (said ? 'yours about ' + mine[0] + 'k, you told us' : x[1] ? 'yours ' + pfmt(x[1] * 1000) : full ? 'you don\'t have it yet' : 'not seen on you') + ', aim for ' + pfmt(x[2] * 1000);
+      h += '<div class="bnr"><div class="bu">' + unitHtml(x[0], false) + '</div><div><div class="b1">' + (i ? 'Then ' : '') + esc(x[0]) + ' <span class="k">' + pow + '</span></div>' +
+        '<div class="b2">In ' + x[3] + ' of ' + x[4] + ' meta teams.' + (T ? ' ' + (x[7] ? 'With ' + esc(x[7]) + ' too, you could run' : i ? 'After that you could run' : 'It\'s all you need for') + ' this ' + (wall ? 'wall' : 'attack team') + ':<br>' + teamHtml(T.u) + ' ' + (wall ? recTxt(T, 5) : '<span class="hold" style="color:var(--grnt)">wins ' + Math.round(T.w * 100 / T.n) + '%</span>' + (T.e != null ? ' <span class="k">average team ' + Math.round(T.e * 100 / T.n) + '%</span>' : '')) : '') + '</div>' +
+        (can ? haveRow(x, said && !x[1]) : '') + '</div></div>';
+    });
+  });
+  var had = Object.keys(H);
+  if (had.length) h += '<div class="hvl"><span class="k">You told us you have (this counts until we see the real one in a fight):</span><div class="hvr" style="margin-top:4px">' + had.map(function (id) {
+    return '<button class="hv" data-hv="0" data-id="' + esc(id) + '" data-n="' + esc(H[id][1]) + '" aria-label="Remove ' + esc(H[id][1]) + '">' + esc(H[id][1]) + ' ' + esc(H[id][0]) + 'k &#10005;</button>';
+  }).join('') + '</div></div>';
+  box.style.display = h ? '' : 'none';
+  if (h && HVE) h += '<div class="hvl" role="alert" style="color:var(--outtx)">' + esc(HVE) + '</div>';
+  if (h) $('bnbody').innerHTML = h + '<div class="k" style="margin-top:8px;font-size:11px">Meta teams = the walls in Guild best and the top 5 Good attack teams, from real GW and AoC fights over the last 60 days. The power to aim for is what players usually have that ' + 'unit at, scaled to your level.' +
+    (unseen ? ' "Not seen on you" means you have not used it in a fight we can see.' + (ask ? ' If you already have it, tap Have it.' : ' If you already have it, you may be able to run the team now.') : '') + '</div>';
+}
+function haveRow(x, waiting) {
+  var id = x[8], a = x[2], at = function (k, t, go) { return '<button class="hv' + (go ? ' go' : '') + '" data-hv="' + k + '" data-id="' + id + '" data-n="' + esc(x[0]) + '">' + t + '</button>'; };
+  if (HVO !== me + '|' + id) return '<div class="hvr">' + (waiting ? '<span style="color:var(--grnt)">Saved. Your picks change the next time the stats update.</span>' : '') + at('open', waiting || x[1] ? 'Change power' : 'Have it', !waiting && !x[1]) + '</div>';
+  var r5 = function (f) { return Math.max(5, Math.round(a * f / 5) * 5); };
+  return '<div class="hvr"><span>About how strong is yours?</span>' + at(a, a + 'k or more') + at(r5(0.75), 'about ' + r5(0.75) + 'k') + at(r5(0.5), 'about ' + r5(0.5) + 'k') + at(r5(0.25), r5(0.25) + 'k or less') + at('close', 'Cancel') + '</div>';
+}
+$('bnbody').addEventListener('click', function (e) {
+  var b = e.target.closest('button[data-hv]');
+  if (!b || !me || !S) return;
+  var v = b.dataset.hv, id = b.dataset.id, n = b.dataset.n, uid = me;
+  if (v === 'open' || v === 'close') { HVE = ''; HVO = v === 'open' ? uid + '|' + id : ''; renderBuild(); return; }
+  if (!fresh) { HVE = 'Still loading the latest numbers. Try again in a moment.'; renderBuild(); return; }
+  var pin = $('pin').value.trim();
+  if (S.pinRequired && !pin) { HVE = 'Enter the guild PIN on the Schedule tab first.'; renderBuild(); return; }
+  // Shown right away; the answer replaces it once every pending tap is back.
+  var put = function (all) { S.have = all; Object.keys(WKC).forEach(function (w) { WKC[w].have = all; }); renderBuild(); };
+  var prev = S.have, all = Object.assign({}, S.have), mine = Object.assign({}, all[uid]);
+  if (+v) mine[id] = [+v, n]; else delete mine[id];
+  all[uid] = mine; HVO = ''; HVE = '';
+  pending++; put(all);
+  google.script.run
+    .withSuccessHandler(function (r) { pending--; if (!pending) put(r.have || {}); })
+    .withFailureHandler(function (err) { pending--; HVE = 'Not saved. ' + String(err && err.message || err).replace(/^Error:\s*/, ''); put(prev); })
+    .saveHave(uid, +id, n, +v, pin);
+});
+
 // Today's opponent, grouped by lineup: one entry per enemy team, the walls running it, and the teams that beat it.
 function renderEnemy() {
   var s = S, e = s.enemy, box = $('enemybox');
@@ -1724,7 +1795,8 @@ function renderEnemy() {
     mine.forEach(function (c) { if (show.indexOf(c) < 0) show.push(c); });
     var cl = show.length ? '<div class="cgrid">' + show.map(function (c) {
       var by = c.by.filter(function (id) { return id !== me; }).map(nm);
-      return '<div>' + teamHtml(c.u) + '</div><div class="gs"><span class="k">' + c.w + ' of ' + c.n + ' won' + (c.n < 3 ? ', barely tested' : '') + (c.p ? ', from ' + pfmt(c.p) : '') +
+      var thin = c.n < 3;
+      return '<div' + (thin ? ' class="thin"' : '') + '>' + teamHtml(c.u) + '</div><div class="gs' + (thin ? ' thin' : '') + '"><span class="k">' + c.w + ' of ' + c.n + ' won' + (c.p ? ', from ' + pfmt(c.p) : '') +
         (by.length ? ' · ' + esc(by.slice(0, 3).join(', ')) + (by.length > 3 ? ' +' + (by.length - 3) : '') : '') + '</span>' +
         (c.by.indexOf(me) >= 0 ? '<span class="you">you won with this</span>' : '') + '</div>';
     }).join('') + '</div>' : '<span class="k">No full-HP win on record' + (g.f0 ? ' (' + g.f0 + ' fights)' : '') + '. Try a good attack team below.</span>';
@@ -1735,7 +1807,7 @@ function renderEnemy() {
       '<div class="ec">' + (show.length ? '<span class="k">Beaten by</span> ' : '') + cl + '</div></div>';
   });
   if (!shown) h += '<div class="k" style="margin-top:6px">Every wall is down.</div>';
-  h += '<div class="k" style="margin-top:8px;font-size:11px">Beaten by = real GW and AoC wins against this lineup at this power or more, by a team of similar power, counting only fights that started at full HP. "From" is the lowest team power that won, so check your team is close to it. Fights won by a much stronger team or lost by a weaker one are left out, so read "2 of 3" as proof the team can do it, not as your odds.</div>';
+  h += '<div class="k" style="margin-top:8px;font-size:11px">Beaten by = real GW and AoC wins against this lineup at this power or more, by a team of similar power, counting only fights that started at full HP. "From" is the lowest team power that won, so check your team is close to it. Fights won by a much stronger team or lost by a weaker one are left out, so read "2 of 3" as proof the team can do it, not as your odds. Faded teams have only been tried once or twice.</div>';
   $('enemybody').innerHTML = h;
   var cb = $('eup');
   if (cb) cb.onchange = function () { ls.set('gw_enemy_up', this.checked ? '1' : ''); renderEnemy(); };
