@@ -3,8 +3,8 @@
 // Data: the back end's ?api=aoc (newest event, or &ev=<id>), pushed once a day from MidAm's game.
 (function () {
   'use strict';
-  var AOC_VER = '1.0c';
-  var A = null, AID = '', AV = 'hi', AW = 'all', AF = 'all', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '';
+  var AOC_VER = '1.1';
+  var A = null, AID = '', AV = 'hi', AW = 'all', AF = 'all', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '', ACACHE = {}, AEV = [];
   var VIEWS = [['hi', 'Highlights'], ['st', 'Standings'], ['mem', 'Members'], ['act', 'All attacks'], ['tm', 'Teams']];
   var COL = ['#4F8BC4', '#C9646C', '#8FBF6A', '#B08AD8', '#5FC1C1', '#D89A5A', '#ABA698'];
   var MED = ['#F0C46A', '#C9CED6', '#C98B5A'];
@@ -39,7 +39,7 @@
   pane.innerHTML = '<div id="aocbody"><p class="k" style="margin:12px 4px">Loading\u2026</p></div>';
   ver.parentNode.insertBefore(pane, ver);
 
-  var PANES = ['res', 'rec', 'sig', 'mon'];
+  var PANES = ['res', 'his', 'rec', 'sig', 'mon'];
   var baseSetTab = setTab;
   setTab = function (t, push) {
     if (t !== 'aoc') {
@@ -53,10 +53,25 @@
     if (cp) cp.style.display = 'none';
     if (pin) pin.style.display = 'none';
     if (ge) ge.textContent = '';
+    if (typeof subLabel === 'function') subLabel();
     if (push) aocUrl();
     if (!A && !ALOAD) aocLoad(AID);
     else aocRender();
+    aocNav();
   };
+  // The picker at the top of the page lists the AoCs while this tab is open (index.html 4.2y and later).
+  function aocNav() { if (TAB === 'aoc' && typeof navSync === 'function') navSync(); }
+  function aocPick(id) {
+    AID = id === AEV[0] ? '' : id; AW = AW === 'me' ? 'me' : 'all'; ALIM = 60;
+    A = ACACHE[id] || null;
+    aocLoad(id); aocUrl(); aocNav();
+  }
+  if (typeof NAV === 'object') NAV.aoc = {
+    what: 'AoC', homeText: 'Latest', home: function () { return AEV[0] || ''; },
+    list: function () { return AEV.map(function (id) { return [id, aocName(id)]; }); },
+    cur: function () { return AID || AEV[0] || ''; }, go: aocPick
+  };
+  function aocName(id) { return 'AoC ' + new Date(id + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
   tb.addEventListener('click', function () { setTab('aoc', true); });
   tb.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowLeft') { setTab('mon', true); document.getElementById('t-mon').focus(); e.preventDefault(); }
@@ -74,16 +89,24 @@
   }
 
   // ---------- data ----------
+  var ASEQ = 0;
   function aocLoad(id) {
+    var q1 = ++ASEQ;
     ALOAD = true; AERR = '';
-    if (!A) { try { var c = JSON.parse(ls.get('gw_aoc_cache') || 'null'); if (c && c.ev && (!id || c.ev.id === id)) { A = prep(c); } } catch (e) {} }
+    if (!A) { try { var c = JSON.parse(ls.get('gw_aoc_cache') || 'null'); if (c && c.ev && (!id || c.ev.id === id)) aocTake(c); } catch (e) {} }
     aocRender();
     fetch(API_URL + '?api=aoc' + (id ? '&ev=' + encodeURIComponent(id) : '')).then(function (r) { return r.json(); }).then(function (o) {
       if (!o || o.ok === false) throw new Error((o && o.error) || 'error');
-      A = prep(o);
-      if (!id) { try { ls.set('gw_aoc_cache', JSON.stringify(o)); } catch (e) {} }
-    }).catch(function () { AERR = A ? '' : 'Could not load the AoC data. Check your connection and try again.'; })
-      .then(function () { ALOAD = false; aocRender(); });
+      if (q1 !== ASEQ) return;   // another AoC was picked meanwhile
+      aocTake(o);
+      if (o.ev && o.ev.id === AEV[0]) { try { ls.set('gw_aoc_cache', JSON.stringify(o)); } catch (e) {} }
+    }).catch(function () { if (q1 === ASEQ) AERR = A ? '' : 'Could not load the AoC data. Check your connection and try again.'; })
+      .then(function () { if (q1 !== ASEQ) return; ALOAD = false; aocRender(); aocNav(); });
+  }
+  function aocTake(o) {
+    A = prep(o);
+    if ((o.events || []).length) AEV = o.events.slice();
+    if (A.ev) { ACACHE[A.ev.id] = A; AID = A.ev.id === AEV[0] ? '' : A.ev.id; }
   }
   // Tallies worked out once per event.
   function prep(o) {
@@ -246,12 +269,12 @@
     var st = ev.stand || [], ourS = st.filter(function (s) { return s[5]; })[0], place = ourS ? st.indexOf(ourS) + 1 : 0;
     var h = '<div class="aban">' + (place ? '<div class="plc">' + place + '<small>of ' + st.length + '</small></div>' : '') + '<div><div class="t1">' + esc(ev.title || 'Our guild') + ' &#183; AoC ' + esc(dday(ev.s)) + ' \u2013 ' + esc(dday(ev.e)) + '</div>' +
       '<div class="t2">' + (ev.live ? 'In progress. Numbers so far.' : place ? 'Finished ' + ord(place) + ' of ' + st.length + ' guilds' + (ourS ? ' with ' + big(ourS[2]) + ' coins.' : '.') : 'Final numbers.') + '</div>' +
-      '<div class="t3">Updated ' + esc(dt(ev.at)) + (ev.guess ? ' &#183; event dates estimated from the attacks' : '') + '</div></div></div>';
+      '<div class="t3">Updated ' + esc(dt(ev.at)) + (ev.guess ? ' &#183; event dates estimated from the attacks' : '') + (ev.part ? ' &#183; the first attacks may be missing' : '') + (!place && !ev.live ? ' &#183; guild standings were not saved for this one' : '') + '</div></div></div>';
     var pick = (me || ls.get('gw_me_id')) ? '<option value="me"' + (AW === 'me' ? ' selected' : '') + '>Just me</option>' : '';
     var mem = A.M.slice().sort(function (a, b) { return a.n.localeCompare(b.n); });
     h += '<div class="mctl"><select id="aview" aria-label="Show">' + VIEWS.map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === AV ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select>' +
       (AV === 'act' || AV === 'hi' ? '<select id="awho" aria-label="Whose attacks"><option value="all">Everyone</option>' + pick + '<optgroup label="Members">' + mem.map(function (m) { return '<option value="' + esc(m.id) + '"' + (AW === m.id ? ' selected' : '') + '>' + esc(m.n) + '</option>'; }).join('') + '</optgroup></select>' : '') +
-      (A.events.length > 1 ? '<select id="aev" aria-label="Event">' + A.events.map(function (id) { return '<option value="' + esc(id) + '"' + (id === ev.id ? ' selected' : '') + '>AoC ' + esc(new Date(id + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })) + '</option>'; }).join('') + '</select>' : '') + '</div>';
+      '</div>';
     var who = AW === 'me' ? myIdx() : AW !== 'all' ? (function () { var k = -1; A.P.forEach(function (p, i) { if (p[4] === AW) k = i; }); return k; })() : -1;
     var M1 = who >= 0 ? A.M.filter(function (m) { return m.i === who; })[0] : null;
 
@@ -259,8 +282,8 @@
       if (M1) h += memberCard(M1);
       else {
         var T = A.tot;
-        h += '<div class="atiles">' + tile('Place', place ? ord(place) + ' <small>of ' + st.length + '</small>' : '\u2013') +
-          tile('Guild coins', ourS ? big(ourS[2]) : '\u2013', ourS ? ourS[3] + ' towns held' : '') +
+        h += '<div class="atiles">' + (place ? tile('Place', ord(place) + ' <small>of ' + st.length + '</small>') +
+          tile('Guild coins', big(ourS[2]), ourS[3] + ' towns held') : '') +
           tile('Attacks won', T.w + ' <small>of ' + T.at + '</small>', pct(T.w, T.at) + ' win rate') +
           tile('Coins from fights', big(T.c + T.dc), big(T.c) + ' attacking, ' + big(T.dc) + ' defending') +
           tile('Defences held', T.dh + ' <small>of ' + T.df + '</small>', T.df ? pct(T.dh, T.df) + ' held' : '') +
@@ -369,7 +392,6 @@
     on('awho', function () { AW = this.value; ALIM = 60; aocRender(); aocUrl(); });
     on('aside', function () { ASIDE = this.value; ALIM = 60; aocRender(); });
     on('ares', function () { AR = this.value; ALIM = 60; aocRender(); });
-    on('aev', function () { AID = this.value; A = null; AW = 'all'; aocLoad(AID); aocUrl(); });
     var mo = document.getElementById('amore');
     if (mo) mo.onclick = function () { ALIM += 60; aocRender(); };
     var sa = document.getElementById('aseeall');
