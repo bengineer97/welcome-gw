@@ -340,6 +340,7 @@ button.hrow:hover{background:rgba(255,255,255,.05)}
 @keyframes ldrun{from{left:-35%}to{left:100%}}
 @keyframes ldspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.ld i::after{animation-duration:4s}.ld span::before{animation-duration:3s}}
+@media (max-width:480px){.tgrid.tdef:not(.tbest){display:block}.tgrid.tdef>*{margin-top:5px}.tgrid.tdef .gl{margin:9px 0 0}.tgrid.tdef .gl small{display:inline;margin-left:5px}.tgrid.tdef .gs{margin:3px 0 0}.tgrid.tdef .sep{margin:12px 0 8px}.tgrid.tdef details.more{margin-top:7px}}
 </style>
 </head>
 <body>
@@ -431,8 +432,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxWLlspQfnHcJfxm2ee6NIeC7
 </script>
 <script>var INIT = null;</script>
 <script>
-var UI_VERSION = '4.2';   // must match VERSION in Code.gs
-var UI_BUILD = 'z';        // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way)
+var UI_VERSION = '4.3';   // the page's own version; a letter in UI_BUILD marks a small revision of it (4.3a, 4.3b ...)
+var SERVER_NEEDED = '4.2';   // VERSION in Code.gs this page was written for: raise it only when Code.gs has to change too
+var UI_BUILD = '';       // page-only revision letter, shown in the footer (4.2 = Results / Recommendations / Schedule tabs; needs MidAm's 026 update; 4.2a = tab renamed Schedule; 4.2c = Monthly tab: numbers from the back end (?api=monthly), hand-written facts from monthly.json; 4.2d = Recommendations: average-lineup line, Idea when yours has too few fights, attack teams you can field first; 4.2e = hand-written facts in one file per month, facts-YYYY-MM.json; 4.2f = Recommendations: lineups coloured against the average lineup, players' walls / own wall / evidence notes, power under Try, guild best with average and wall power range. Uses the v2 fields MidAm sends after the Dec 2026 defense scoring change; older data shows as before; 4.2g = GW record shown beside each lineup, notes for the GW-led score (v3 data); 4.2h = estimate line under your lineups (ws); 4.2i = compact Your defense: estimate headline, hold bar, record details folded; 4.2j = Also / Idea row (alt), change chip; 4.2k = Guild best compact, open, top 5; 4.2l = your wall now / you ran it tags; 4.2m = plain wording, no tool names; 4.2n = Untested row: a lineup seen as a wall but without enough fights at your power, shown apart from the record picks on its estimate alone; 4.2p = League standings on the Results tab, from st on each war day; 4.2q = league place strip under This week; 4.2r = guild banners drawn from banners.json: squares in the strip and standings, our flag by the title, our square as the tab icon; 4.2s = Results laid out as the day's result beside the league table, the rest of the day below; 4.2t = result tiles with meters, shout-outs under them; 4.2u = History tab: every war day on record, read week by week from the same data as Results; 4.2v = a week's league is the one most of its war days carry, our standings table is the one our guild is in; 4.2w = our banner heads the Monthly tab; 4.2x = league places worked out from the points; 4.2y = the arrows at the top got a picker between them, and it follows the open tab: weeks on Results and Schedule, months on Monthly, events on AoC; a past week shows the league it was played in; 4.2z = a loading sign while numbers are on their way; 4.3 = Recommendations: records read in GW terms (AoC walls hold far more often, so the two are no longer mixed in one %), estimates shown at the level our walls really hold, attack teams with the average team beside them, today's counters ranked by how well tested they are)
 var S = null, me = '', busy = false, pending = 0, fresh = false;
 var Q = (function () { try { return new URLSearchParams(location.search); } catch (e) { return { get: function () { return null; } }; } })();
 var TAB = ({ res: 1, his: 1, rec: 1, sig: 1, mon: 1 })[Q.get('tab')] ? Q.get('tab') : 'res';
@@ -613,7 +615,7 @@ function got(s, stale) {
   subLabel();
   $('pin').style.display = s.pinRequired && TAB === 'sig' ? '' : 'none';
   var v = $('ver');
-  if (s.version && s.version !== UI_VERSION) { v.className = 'ver warn'; v.textContent = 'page v' + UI_VERSION + UI_BUILD + ' · server v' + s.version + ': versions differ, MidAm needs to update the page.'; }
+  if (s.version && s.version !== SERVER_NEEDED) { v.className = 'ver warn'; v.textContent = 'page v' + UI_VERSION + UI_BUILD + ' · server v' + s.version + ': versions differ, MidAm needs to update the page.'; }
   else { v.className = 'ver'; v.textContent = 'page v' + UI_VERSION + UI_BUILD + ' · server v' + (s.version || '?'); }
 
   var keep = me || ls.get('gw_me_id');
@@ -1649,14 +1651,14 @@ function renderBest() {
     var cw = me ? ((((S.suggest || {})[me] || {})[kind] || {}).cur || {}).u : '', det = '';
     var h = '<div class="kh">' + title + '</div>' + arr.map(function (x, i) {
       var users = x.users || [], mine = myName && users.indexOf(myName) >= 0;
-      var gwBit = Array.isArray(x.g) ? (!x.g[1] ? 'no GW fights yet' : (x.g[1] < x.n ? 'GW ' + x.g[0] + ' of ' + x.g[1] : '')) : '';
+      var gwBit = recCnt(x);
       var who = users.length ? esc(users.slice(0, 2).join(', ')) + (users.length > 2 ? ' +' + (users.length - 2) : '') : 'seen on enemies';
       var rng = x.lo && x.hi ? (x.lo === x.hi ? pfmt(x.hi) : pfmt(x.lo) + '–' + pfmt(x.hi)) : '';
       var rngW = rng ? rng + ' walls' + (x.wl ? ', ' + x.wl + ' player' + (x.wl > 1 ? 's' : '') : '') : '';
       det += '<div' + (i ? ' style="margin-top:6px"' : '') + '><span class="lab">' + (i + 1) + '.</span> ' + holdTxt(x.held, x.n, 5, v2 ? x.e : null) +
         (v2 && x.e ? '<br>an average lineup holds ' + (Math.round(x.e * 10) / 10) + ' of those ' + x.n : '') + gwTxt(x.g, x.n) +
         '<br>' + (users.length ? 'run by ' + users.map(esc).join(', ') : 'seen on enemies') + (rngW ? ' · ' + rngW : '') + '</div>';
-      return '<div class="gl">' + (i + 1) + '.</div><div>' + teamHtml(x.u) + '</div><div class="gs">' + holdTxt(x.held, x.n, 5, v2 ? x.e : null) +
+      return '<div class="gl">' + (i + 1) + '.</div><div>' + teamHtml(x.u) + '</div><div class="gs">' + (v2 ? recTxt(x, 5) : holdTxt(x.held, x.n, 5, null)) +
         (cw && tk(cw) === tk(x.u) ? '<span class="you">your wall now</span>' : mine ? '<span class="near">you ran it</span>' : '') +
         '<br><span class="k" style="font-size:12px">' + [gwBit, who, rng].filter(Boolean).join(' · ') + '</span></div>';
     }).join('');
@@ -1667,7 +1669,7 @@ function renderBest() {
   if ((b.hero || []).length && (b.titan || []).length) h += '<div class="sep"></div>';
   if ((b.titan || []).length) h += rows(b.titan, 'Titans', 'titan');
   h += '</div><details class="more how"><summary>How this list works</summary><div class="k" style="margin-top:6px;font-size:11px">' + (v2
-    ? 'Lineups that held the most above an average lineup in real GW and AoC fights over the last 60 days, ours and enemies\', on walls of any power (' + (b.min || 6) + '+ fights that started at full health, attackers from 67% to 150% of the wall\'s power, win or lose). The colour compares a lineup with what an average lineup holds against the same attackers. Lineups seen on two or more players\' walls come first, and one player\'s wall counts for at most 8 fights. The power range shows the walls where each was proven; Your defense above checks walls at your own level, so its suggestion can differ.' + (b.v >= 3 ? ' Ranked mainly on GW fights; AoC results count only as far as they have carried over to GW.' : '')
+    ? 'Lineups that held the most above an average lineup in real GW and AoC fights over the last 60 days, ours and enemies\', on walls of any power (' + (b.min || 6) + '+ fights that started at full health, attackers from 67% to 150% of the wall\'s power, win or lose). The % is the share of attacks held in GW, or in AoC while there are under 5 GW fights, with what an average lineup holds against the same attackers beside it. Walls hold far more often in AoC than in GW, so compare a lineup with its average, not with another lineup\'s %. Lineups seen on two or more players\' walls come first, and one player\'s wall counts for at most 8 fights. The power range shows the walls where each was proven; Your defense above checks walls at your own level, so its suggestion can differ.' + (b.v >= 3 ? ' Ranked mainly on GW fights; AoC results count only as far as they have carried over to GW.' : '')
     : 'Best-holding lineups in real GW and AoC fights over the last 60 days, ours and enemies\', against attackers of similar power (5+ fights).') + '</div></details>';
   $('bestbody').innerHTML = h;
   box.style.display = '';
@@ -1694,7 +1696,7 @@ function renderEnemy() {
       var o = g.ctr[c.u];
       if (!o) g.ctr[c.u] = { u: c.u, w: c.w, n: c.n, p: c.p, by: (c.by || []).slice() };
       else {
-        if (c.w / c.n > o.w / o.n || (c.w / c.n === o.w / o.n && c.n > o.n)) { o.w = c.w; o.n = c.n; }
+        if (c.n > o.n || (c.n === o.n && c.w > o.w)) { o.w = c.w; o.n = c.n; }   // the same fights counted at two power levels: keep the fuller record
         if (c.p && (!o.p || c.p < o.p)) o.p = c.p;
         (c.by || []).forEach(function (id) { if (o.by.indexOf(id) < 0) o.by.push(id); });
       }
@@ -1717,12 +1719,12 @@ function renderEnemy() {
     var lo = Math.min.apply(null, g.pw.concat([Infinity])), hi = Math.max.apply(null, g.pw.concat([0]));
     var rng = g.pw.length ? (lo === hi ? pfmt(hi) : pfmt(lo) + '–' + pfmt(hi)) : '';
     var who = walls.map(function (w) { return esc(w.n) + (w.st === 'down' ? ' <span class="k">(down)</span>' : w.st === 'busy' ? '<span class="busy">being attacked</span>' : ''); }).join(', ');
-    var ctr = Object.keys(g.ctr).map(function (k) { return g.ctr[k]; }).sort(function (a, b) { return ((b.w + 1) / (b.n + 2) - (a.w + 1) / (a.n + 2)) || (b.w - a.w); });
+    var ctr = Object.keys(g.ctr).map(function (k) { return g.ctr[k]; }).sort(function (a, b) { return ((b.w + 2.1) / (b.n + 6) - (a.w + 2.1) / (a.n + 6)) || (b.w - a.w); });   // one lucky win does not outrank a tested team
     var mine = me ? ctr.filter(function (c) { return c.by.indexOf(me) >= 0; }) : [], show = ctr.slice(0, 3);
     mine.forEach(function (c) { if (show.indexOf(c) < 0) show.push(c); });
     var cl = show.length ? '<div class="cgrid">' + show.map(function (c) {
       var by = c.by.filter(function (id) { return id !== me; }).map(nm);
-      return '<div>' + teamHtml(c.u) + '</div><div class="gs"><span class="k">' + c.w + ' of ' + c.n + ' won' + (c.p ? ', from ' + pfmt(c.p) : '') +
+      return '<div>' + teamHtml(c.u) + '</div><div class="gs"><span class="k">' + c.w + ' of ' + c.n + ' won' + (c.n < 3 ? ', barely tested' : '') + (c.p ? ', from ' + pfmt(c.p) : '') +
         (by.length ? ' · ' + esc(by.slice(0, 3).join(', ')) + (by.length > 3 ? ' +' + (by.length - 3) : '') : '') + '</span>' +
         (c.by.indexOf(me) >= 0 ? '<span class="you">you won with this</span>' : '') + '</div>';
     }).join('') + '</div>' : '<span class="k">No full-HP win on record' + (g.f0 ? ' (' + g.f0 + ' fights)' : '') + '. Try a good attack team below.</span>';
@@ -1733,7 +1735,7 @@ function renderEnemy() {
       '<div class="ec">' + (show.length ? '<span class="k">Beaten by</span> ' : '') + cl + '</div></div>';
   });
   if (!shown) h += '<div class="k" style="margin-top:6px">Every wall is down.</div>';
-  h += '<div class="k" style="margin-top:8px;font-size:11px">Beaten by = real GW and AoC wins against this lineup at this power or more, by a team of similar power, counting only fights that started at full HP. "From" is the lowest team power that won, so check your team is close to it.</div>';
+  h += '<div class="k" style="margin-top:8px;font-size:11px">Beaten by = real GW and AoC wins against this lineup at this power or more, by a team of similar power, counting only fights that started at full HP. "From" is the lowest team power that won, so check your team is close to it. Fights won by a much stronger team or lost by a weaker one are left out, so read "2 of 3" as proof the team can do it, not as your odds.</div>';
   $('enemybody').innerHTML = h;
   var cb = $('eup');
   if (cb) cb.onchange = function () { ls.set('gw_enemy_up', this.checked ? '1' : ''); renderEnemy(); };
@@ -1750,15 +1752,15 @@ function renderAtk() {
     arr = arr.map(function (x, i) { return [x, i]; }).sort(function (a, b) { return (canOf(b[0]) - canOf(a[0])) || (a[1] - b[1]); }).map(function (a) { return a[0]; });
     return '<div class="gl" style="grid-column:1/-1;margin-top:6px">' + title + '</div>' + arr.map(function (x, i) {
       var can = canOf(x), near = !x.can && myPow && myPow[pi] && x.p && x.p <= myPow[pi] * 1.05;
-      return '<div class="gl">' + (i + 1) + '.</div><div>' + teamHtml(x.u) + '</div><div class="gs"><span class="hold" style="color:var(--grnt)">' + Math.round(x.w * 100 / x.n) + '%</span> <span class="k">won ' + x.w + ' of ' + x.n +
+      return '<div class="gl">' + (i + 1) + '.</div><div>' + teamHtml(x.u) + '</div><div class="gs"><span class="hold" style="color:var(--grnt)">' + Math.round(x.w * 100 / x.n) + '%</span> <span class="k">' + (x.e != null ? 'average team ' + Math.round(x.e * 100 / x.n) + '%, ' : '') + 'won ' + x.w + ' of ' + x.n +
         (x.b > 1 ? ', beat ' + x.b + ' lineups' : '') + (x.p ? ', from ' + pfmt(x.p) : '') + '</span>' + (can === 2 ? '<span class="you">you can field this</span>' : can === 1 ? '<span class="near">you have the units</span>' : '') + (near ? '<span class="near">near your power</span>' : '') +
-        ((x.by || []).length ? '<br><span class="k">used by ' + esc(x.by.join(', ')) + '</span>' : '') + '</div>';
+        (x.pl === 1 ? '<br><span class="k">all by one player' + ((x.by || []).length ? ': ' + esc(x.by.join(', ')) : '') + '</span>' : (x.by || []).length ? '<br><span class="k">used by ' + esc(x.by.join(', ')) + '</span>' : '') + '</div>';
     }).join('');
   };
   var h = '<div class="ag">';
   if ((a.hero || []).length) h += rows(a.hero, 'Heroes', 0);
   if ((a.titan || []).length) h += rows(a.titan, 'Titans', 1);
-  h += '</div><div class="k" style="margin-top:8px;font-size:11px">Attack teams with the best record against every wall they met in real GW and AoC fights over the last 60 days (5+ fights, full HP, attackers not much stronger than the wall). "From" is the lowest team power that won.' +
+  h += '</div><div class="k" style="margin-top:8px;font-size:11px">Attack teams with the best record against every wall they met in real GW and AoC fights over the last 60 days (5+ fights, full HP' + (((a.hero || [])[0] || (a.titan || [])[0] || {}).e != null ? ', attackers from 67% to 150% of the wall\'s power, 3+ different lineups beaten). "Average team" is what a typical team wins in the same fights' : ', attackers not much stronger than the wall)') + '. "From" is the lowest team power that won.' +
     (me ? ' Teams you have all five units for come first: "you can field this" when your units are at a power that has won with it, "you have the units" when they are weaker.' : '') + '</div>';
   $('atkbody').innerHTML = h;
   box.style.display = '';
@@ -1780,6 +1782,33 @@ function holdTxt(h, n, min, e) {
   if (e != null && e > 0) { var d = (h - e) / n; c = d >= 0.08 ? 'var(--grnt)' : d <= -0.08 ? 'var(--outtx)' : 'var(--ambt)'; }
   return '<span class="hold" style="color:' + c + '">' + p + '%</span> <span class="k">held ' + h + ' of ' + n + '</span>';
 }
+
+// Headline for a record: GW and AoC apart. An average lineup holds about 1 in 5 attacks in GW but over half in AoC, so one
+// mixed % mostly says how many of the fights were AoC. GW leads once it has 5 fights; the colour is against the average lineup.
+function recTxt(r, min) {
+  if (!r || !Array.isArray(r.g) || r.e == null || !r.n) return holdTxt(r ? r.held : 0, r ? r.n : 0, min, r ? r.e : null);
+  var g = r.g, ah = r.held - g[0], an = r.n - g[1], ae = r.e - g[2];
+  var one = function (h, n, e, where) {
+    var d = (h - e) / n, c = d >= 0.08 ? 'var(--grnt)' : d <= -0.08 ? 'var(--outtx)' : 'var(--ambt)';
+    return '<span class="hold" style="color:' + c + '">' + Math.round(h * 100 / n) + '%</span> <span class="k">in ' + where + ', average ' + Math.round(Math.max(0, e) * 100 / n) + '%</span>';
+  };
+  if (g[1] >= 5) return one(g[0], g[1], g[2], 'GW');
+  if (an >= 5) return one(ah, an, ae, 'AoC');
+  return holdTxt(r.held, r.n, min, r.e);
+}
+// The fights behind it: 'GW 6 of 10 · AoC 46 of 55'
+function recCnt(r) {
+  if (!r || !Array.isArray(r.g) || !r.n) return '';
+  var b = [], an = r.n - r.g[1];
+  b.push(r.g[1] ? 'GW ' + r.g[0] + ' of ' + r.g[1] : 'no GW fights yet');
+  if (an > 0) b.push('AoC ' + (r.held - r.g[0]) + ' of ' + an);
+  return b.join(' · ');
+}
+// Estimates (ws) come out about twice as high as our walls really hold: over the gold wars from Nov 23 to Dec 22 2026 the
+// members' walls were estimated at 33% and held 16% of the attacks on them. The order is right (correlation 0.69), the level is not,
+// because the enemy picks which team hits which wall. So they are shown scaled to the real level.
+var WS_REAL = 0.5;
+function wsP(v) { return Math.round(v * WS_REAL); }
 
 // Defense box: MidAm's notes (everyone / this member), the member's walls, and lineup suggestions.
 function renderDef() {
@@ -1804,11 +1833,17 @@ function renderDef() {
       var w = r && r.ws;
       if (!Array.isArray(w) || !w[4]) return '';
       var c = w[0] >= 60 ? 'var(--grnt)' : w[0] >= 30 ? 'var(--ambt)' : 'var(--outtx)';
-      return '<br><span class="k">estimate vs our ' + w[4] + ' most common attackers:</span> <span class="hold" style="color:' + c + '">~' + w[0] + '%</span> <span class="k">(holds ' + w[1] + ', toss-up ' + w[2] + ', falls ' + w[3] + ')</span>';
+      return '<br><span class="k">estimate vs our ' + w[4] + ' most common attackers:</span> <span class="hold" style="color:' + c + '">~' + wsP(w[0]) + '%</span> <span class="k">(holds ' + w[1] + ', toss-up ' + w[2] + ', falls ' + w[3] + ')</span>';
+    }
+    // The guild's own average, so a member can place their number.
+    function wsAvg() {
+      var a = [];
+      Object.keys(s.suggest || {}).forEach(function (id) { ['hero', 'titan'].forEach(function (k) { var c = ((s.suggest[id] || {})[k] || {}).cur; if (c && Array.isArray(c.ws) && c.ws[4]) a.push(c.ws[0]); }); });
+      return a.length < 6 ? '' : 'The guild\'s walls average ~' + wsP(a.reduce(function (x, y) { return x + y; }, 0) / a.length) + '%. ';
     }
     function wsNote(o) {
       var any = o && ['hero', 'titan'].some(function (k) { var x = o[k]; return x && ((x.cur && x.cur.ws) || (x.sug && x.sug.ws)); });
-      return any ? ' ~% = estimated hold: how often the lineup, with your own heroes\' stats, should hold against the enemy teams that attacked our walls most over the last 14 days. These estimates were checked against 208 real attacks on our walls. The bar shows how many of those teams it should hold against (green), is a toss-up with (amber) or falls to (red), and the small +/- is the change from your current wall (&#8776; now = within about 8 points, too close to call). Try is the record\'s pick; Also is another lineup you can field that is estimated at least 8 points above your current wall, and Idea (in that row) is one the record alone would not suggest. Record = real fights on record; Record details has the rest.' : '';
+      return any ? ' ~% = estimated hold: how often the lineup, with your own heroes\' stats, should hold against the enemy teams that attacked our walls most over the last 14 days. The order was checked against real attacks on our walls and holds up; the raw numbers ran about twice too high, so they are shown at the level our walls really hold. ' + wsAvg() + 'The bar shows how many of those teams it should hold against (green), is a toss-up with (amber) or falls to (red), and the small +/- is the change from your current wall (&#8776; now = too close to call). Try is the record\'s pick; Also is another lineup you can field that is estimated clearly above your current wall, and Idea (in that row) is one the record alone would not suggest. Record = real fights on record; Record details has the rest.' : '';
     }
     // Compact view (4.2i): one headline per lineup (the estimate when there is one, else the record), a small
     // hold / toss-up / fall bar, the record on one short line, and the full record notes under "Record details".
@@ -1820,12 +1855,12 @@ function renderDef() {
     function headTxt(r, min, base) {
       var w = r && r.ws, gwBit = '';
       if (r && Array.isArray(r.g)) gwBit = !r.g[1] ? 'no GW fights yet' : (r.g[1] < r.n ? 'GW ' + r.g[0] + ' of ' + r.g[1] : '');
-      if (!Array.isArray(w) || !w[4]) return holdTxt(r.held, r.n, min, v2 ? r.e : null) + (gwBit ? '<br><span class="k" style="font-size:12px">' + gwBit + '</span>' : '');
+      if (!Array.isArray(w) || !w[4]) return (v2 ? recTxt(r, min) : holdTxt(r.held, r.n, min, null)) + (r.n && gwBit ? '<br><span class="k" style="font-size:12px">' + (v2 ? recCnt(r) : gwBit) + '</span>' : '');
       var c = w[0] >= 60 ? 'var(--grnt)' : w[0] >= 30 ? 'var(--ambt)' : 'var(--outtx)';
       var d = base && Array.isArray(base.ws) && base.ws[4] ? w[0] - base.ws[0] : null;
-      var rec = r.n ? 'record ' + r.held + ' of ' + r.n + (gwBit ? ' · ' + gwBit : '') : 'no fights on record';
-      return '<span class="hold big2" style="color:' + c + '" title="Expected hold against our ' + w[4] + ' most common attackers (estimate)">~' + w[0] + '%</span>' +
-        (d == null ? '' : Math.abs(d) >= 8 ? '<span class="dchip ' + (d > 0 ? 'up' : 'dn') + '" title="Change from your current wall">' + (d > 0 ? '+' : '') + d + '</span>' : '<span class="dchip eq" title="Within about 8 points of your current wall, too close to call">&#8776; now</span>') +
+      var rec = r.n ? 'record ' + (recCnt(r) || r.held + ' of ' + r.n) : 'no fights on record';
+      return '<span class="hold big2" style="color:' + c + '" title="Expected share of attacks held (estimate, from our ' + w[4] + ' most common attackers)">~' + wsP(w[0]) + '%</span>' +
+        (d == null ? '' : Math.abs(d) >= 8 ? '<span class="dchip ' + (d > 0 ? 'up' : 'dn') + '" title="Change from your current wall">' + (d > 0 ? '+' : '') + wsP(d) + '</span>' : '<span class="dchip eq" title="Too close to your current wall to call">&#8776; now</span>') +
         wsBar(w) + '<br><span class="k" style="font-size:12px">' + rec + '</span>';
     }
     [['hero', 'Hero defense', 0], ['titan', 'Titan defense', 1]].forEach(function (k) {
@@ -1871,7 +1906,7 @@ function renderDef() {
     (me && s.suggestAt && (s.suggest || {})[me] ? '<details class="more how"><summary>How these numbers work</summary><div class="k" style="margin-top:6px;font-size:11px">' + (((s.suggest || {})[me] || {}).v >= 2
       ? 'From real GW and AoC fights over the last 60 days that started at full health, with attackers from 67% to 150% of the wall\'s power, win or lose, on walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). The colour compares a lineup with what an average lineup holds against the same attackers: green is clearly better, red clearly worse. So a hold against a stronger team counts for more and a loss to a weaker one costs more. One player\'s wall counts for at most 8 fights when lineups are compared, and a lineup is suggested only when its record makes it likely to hold better than yours.' + (((s.suggest || {})[me] || {}).v >= 3 ? ' GW fights count most: some lineups that hold well in AoC do not in GW, so AoC results only count as far as they have carried over to GW.' : '') + ' The small number under Try is the power you would field it at.' + wsNote(sg) + ' Using '
       : 'Suggestions come from real GW and AoC fights against attackers of similar power, counting walls from 85% to 150% of your power for that lineup (85% and up when that range has too few fights). A lineup is judged against what an average lineup would have held in the same fights, so holds against strong attackers count for more. Using ') +
-      (full ? 'your full roster' : 'units you have been seen with') + '. Untested = a lineup you can field that has been seen as a wall, but without enough fights at your power to back it. It is shown on its estimate alone, and only when that beats your current wall by 8 points or more and beats every lineup on record. Updated ' + esc(s.suggestAt) + '.</div></details>' : '') : '';
+      (full ? 'your full roster' : 'units you have been seen with') + '. Untested = a lineup you can field that has been seen as a wall, but without enough fights at your power to back it. It is shown on its estimate alone, and only when that clearly beats your current wall and beats every lineup on record. Updated ' + esc(s.suggestAt) + '.</div></details>' : '') : '';
 }
 
 function renderMap() {
