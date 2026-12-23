@@ -3,7 +3,7 @@
 // Data: the back end's ?api=aoc (newest event, or &ev=<id>), pushed once a day from MidAm's game.
 (function () {
   'use strict';
-  var AOC_VER = '1.1';
+  var AOC_VER = '1.2';
   var A = null, AID = '', AV = 'hi', AW = 'all', AF = 'all', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '', ACACHE = {}, AEV = [];
   var VIEWS = [['hi', 'Highlights'], ['st', 'Standings'], ['mem', 'Members'], ['act', 'All attacks'], ['tm', 'Teams']];
   var COL = ['#4F8BC4', '#C9646C', '#8FBF6A', '#B08AD8', '#5FC1C1', '#D89A5A', '#ABA698'];
@@ -36,7 +36,7 @@
   tabs.appendChild(tb);
   var pane = document.createElement('div');
   pane.className = 'pane'; pane.id = 'aoc'; pane.setAttribute('role', 'tabpanel'); pane.setAttribute('aria-labelledby', 't-aoc'); pane.hidden = true;
-  pane.innerHTML = '<div id="aocbody"><p class="k" style="margin:12px 4px">Loading\u2026</p></div>';
+  pane.innerHTML = '<div id="aocbody"></div>';
   ver.parentNode.insertBefore(pane, ver);
 
   var PANES = ['res', 'his', 'rec', 'sig', 'mon'];
@@ -71,6 +71,8 @@
     list: function () { return AEV.map(function (id) { return [id, aocName(id)]; }); },
     cur: function () { return AID || AEV[0] || ''; }, go: aocPick
   };
+  // Loading sign (index.html 4.2z and later).
+  if (typeof LD === 'object') LD.aoc = function () { return !ALOAD ? null : A ? {} : { t: 'Loading ' + (AID ? aocName(AID) : 'the latest AoC') + '\u2026' }; };
   function aocName(id) { return 'AoC ' + new Date(id + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
   tb.addEventListener('click', function () { setTab('aoc', true); });
   tb.addEventListener('keydown', function (e) {
@@ -263,7 +265,7 @@
   function aocRender() {
     var box = document.getElementById('aocbody');
     if (!box) return;
-    if (!A) { box.innerHTML = '<p class="k" style="margin:12px 4px">' + (AERR ? esc(AERR) : 'Loading\u2026') + '</p>'; return; }
+    if (!A) { box.innerHTML = AERR ? '<p class="k" style="margin:12px 4px">' + esc(AERR) + '</p>' : typeof LD === 'object' ? '' : '<p class="k" style="margin:12px 4px">Loading\u2026</p>'; return; }
     var ev = A.ev;
     if (!ev) { box.innerHTML = '<p class="k" style="margin:12px 4px">No AoC on record yet. It shows up here the day after the next AoC starts.</p>'; return; }
     var st = ev.stand || [], ourS = st.filter(function (s) { return s[5]; })[0], place = ourS ? st.indexOf(ourS) + 1 : 0;
