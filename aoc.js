@@ -3,8 +3,8 @@
 // Data: the back end's ?api=aoc (newest event, or &ev=<id>), pushed once a day from MidAm's game.
 (function () {
   'use strict';
-  var AOC_VER = '1.4';
-  var A = null, AID = '', AV = 'hi', AW = 'all', ADF = '', ADT = '', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '', ACACHE = {}, AEV = [];
+  var AOC_VER = '1.5';
+  var A = null, AID = '', AV = 'hi', AW = 'all', ADF = '', ADT = '', ASP = '1', AR = 'all', ASIDE = 'all', ALIM = 60, ASORT = { k: 'c', d: -1 }, ALOAD = false, AERR = '', ACACHE = {}, AEV = [];
   var VIEWS = [['hi', 'Highlights'], ['st', 'Standings'], ['mem', 'Members'], ['act', 'All attacks'], ['tm', 'Teams']];
   var COL = ['#4F8BC4', '#C9646C', '#8FBF6A', '#B08AD8', '#5FC1C1', '#D89A5A', '#ABA698'];
   var MED = ['#F0C46A', '#C9CED6', '#C98B5A'];
@@ -62,7 +62,7 @@
   // The picker at the top of the page lists the AoCs while this tab is open (index.html 4.2y and later).
   function aocNav() { if (TAB === 'aoc' && typeof navSync === 'function') navSync(); }
   function aocPick(id) {
-    AID = id === AEV[0] ? '' : id; ADF = ADT = ''; AW = AW === 'me' ? 'me' : 'all'; ALIM = 60;
+    AID = id === AEV[0] ? '' : id; ADF = ADT = ''; ABAD = {}; AW = AW === 'me' ? 'me' : 'all'; ALIM = 60;
     A = ACACHE[id] || null;
     aocLoad(id); aocUrl(); aocNav();
   }
@@ -86,6 +86,7 @@
       if (AV !== 'hi') p.push('av=' + AV);
       if (AW !== 'all') p.push('ap=' + encodeURIComponent(AW));
       if (AID) p.push('ae=' + AID);
+      if (ASP !== '1') p.push('an=' + ASP);
       if (ADF) p.push('af=' + ADF);
       if (ADT) p.push('at=' + ADT);
       history.replaceState(null, '', location.pathname + '?' + p.join('&'));
@@ -116,8 +117,9 @@
   // Days are the viewer's own calendar days, like the attacks-by-day chart. '' = from the start / to the end.
   function dkey(t) { var d = new Date(t * 1000), z = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
   function dname(k) { return new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }); }
-  var DAYS = [];   // the days of the AoC on screen
+  var DAYS = [];   // the days of the AoC(s) on screen
   function evDays(x) {
+    if (x.evs) return x.evs.reduce(function (L, y) { return L.concat(evDays(y).filter(function (k) { return L.indexOf(k) < 0; })); }, []).sort();
     var ev = x.ev, R = x.R, a = ev.s, b = ev.live ? ev.at : ev.e - 1, L = [];
     if (R.length) { a = Math.min(a, R[0].t); b = Math.max(b, R[R.length - 1].t); }
     var d = new Date(a * 1000), end = dkey(b); d.setHours(12, 0, 0, 0);
@@ -127,12 +129,66 @@
   function inRange(t) { var k = dkey(t); return (!ADF || k >= ADF) && (!ADT || k <= ADT); }
   function rngName() { var L = DAYS, a = ADF || L[0], b = ADT || L[L.length - 1]; return a === b ? dname(a) : dname(a) + ' \u2013 ' + dname(b); }
 
+  // ---------- several AoCs at once ----------
+  // ASP: '1' = the picked AoC, '2' '3' '5' = with the ones before it, 'all' = every AoC on record.
+  var ABAD = {}, AGET = {}, MGC = { k: '', o: null };
+  function spanIds() {
+    var cur = AID || AEV[0], i = AEV.indexOf(cur);
+    if (ASP === 'all') return AEV.length ? AEV.slice() : [cur];
+    return i < 0 ? [cur] : AEV.slice(i, i + (+ASP || 1));
+  }
+  // Reads the AoCs still missing, three at a time.
+  function spanLoad(ids) {
+    var busy = Object.keys(AGET).length;
+    ids.forEach(function (id) {
+      if (busy >= 3 || ACACHE[id] || ABAD[id] || AGET[id]) return;
+      busy++; AGET[id] = 1;
+      fetch(API_URL + '?api=aoc&ev=' + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (o) {
+        if (!o || o.ok === false || !o.ev || o.ev.id !== id) throw new Error('no data');
+        ACACHE[id] = prep(o);
+      }).catch(function () { ABAD[id] = 1; }).then(function () { delete AGET[id]; if (TAB === 'aoc') aocRender(); });
+    });
+  }
+  // One event out of several: players matched by id, teams by lineup. Names and guilds are the latest ones.
+  function merge(evs, base) {
+    var k = evs.map(function (x) { return x.ev.id + '/' + x.ev.at; }).join() + '|' + base.ev.id;
+    if (MGC.k === k) return MGC.o;
+    var foe = [], our = [], pk = {}, T = [], tk = {}, R = [];
+    evs.slice().sort(function (a, b) { return b.ev.s - a.ev.s; }).forEach(function (x, n) {
+      var P = x.ev.P || [], T0 = x.ev.T || [];
+      var pl = function (i) {
+        var p = P[i], us = p[3] === 1, key = (us ? 'u' : 'f') + (p[4] || p[0] + '/' + p[1]);
+        if (!pk[key]) { pk[key] = { p: p }; (us ? our : foe).push(pk[key]); }
+        return pk[key];
+      };
+      var tm = function (i) {
+        if (!(i >= 0) || !T0[i]) return -1;
+        var key = JSON.stringify(T0[i]);
+        if (tk[key] == null) { tk[key] = T.length; T.push(T0[i]); }
+        return tk[key];
+      };
+      (x.ev.R || []).forEach(function (r) {
+        if (!P[r[1]] || !P[r[2]]) return;
+        var c = r.slice(); while (c.length < 11) c.push(null);
+        c[1] = pl(r[1]); c[2] = pl(r[2]); c[6] = tm(r[6]); c[7] = tm(r[7]); c[11] = x.ev.s; R.push(c);
+      });
+    });
+    var all = foe.concat(our);   // ours last: a member picked by id is found as ours
+    all.forEach(function (e, i) { e.i = i; });
+    R.forEach(function (c) { c[1] = c[1].i; c[2] = c[2].i; });
+    var ev = {}; Object.keys(base.ev).forEach(function (f) { ev[f] = base.ev[f]; });
+    ev.P = all.map(function (e) { return e.p; }); ev.T = T; ev.R = R;
+    MGC = { k: k, o: { events: base.events, ev: ev } };
+    return MGC.o;
+  }
+  function whenTxt() { return A.evs && !ADF && !ADT ? 'over ' + A.evs.length + ' AoCs' : A.rng ? 'on these days' : 'this AoC'; }
+
   // Tallies worked out once per event, or again for the picked days (rng).
   function prep(o, rng) {
     var ev = o.ev, x = { events: o.events || [], ev: ev, raw: o, rng: !!rng };
     if (!ev) return x;
     var P = ev.P || [], R = (ev.R || []).map(function (r) {
-      return { t: r[0], a: r[1], d: r[2], w: r[3], c: r[4] || 0, hp: r[5], at: r[6], dt: r[7], ap: r[8] || 0, dp: r[9] || 0, eh: r[10] == null ? -1 : r[10] };
+      return { t: r[0], a: r[1], d: r[2], w: r[3], c: r[4] || 0, hp: r[5], at: r[6], dt: r[7], ap: r[8] || 0, dp: r[9] || 0, eh: r[10] == null ? -1 : r[10], es: r[11] };
     }).filter(function (r) { return !rng || inRange(r.t); }).sort(function (a, b) { return a.t - b.t; });
     var ours = function (i) { return P[i] && P[i][3] === 1; };
     var M = {}, mm = function (i) {
@@ -155,8 +211,8 @@
           var fk = r.d; foeP[fk] = (foeP[fk] || 0) + 1;
         }
         hours[new Date(r.t * 1000).getHours()]++;
-        var dk = new Date(r.t * 1000).toDateString();
-        var dd = days[dk] || (days[dk] = { t: r.t, n: 0, w: 0 }); dd.n++; if (r.w === 1) dd.w++;
+        var dk = r.es || new Date(r.t * 1000).toDateString();   // several AoCs: one bar each
+        var dd = days[dk] || (days[dk] = { t: r.es || r.t, n: 0, w: 0 }); dd.n++; if (r.w === 1) dd.w++;
       }
       if (od) {
         var d = mm(r.d);
@@ -228,7 +284,7 @@
     var mx = Math.max.apply(null, d.map(function (x) { return x.n; })) || 1;
     return '<div class="adays" role="img" aria-label="' + esc(d.map(function (x) { return dday(x.t) + ' ' + x.n; }).join(', ')) + '">' + d.map(function (x) {
       return '<div title="' + esc(dday(x.t) + ': ' + x.n + ' attacks, ' + x.w + ' won') + '"><i style="height:' + Math.round((x.n - x.w) / mx * 100) + '%"></i><i class="w" style="height:' + Math.round(x.w / mx * 100) + '%;border-radius:0"></i></div>';
-    }).join('') + '</div><div class="adl">' + d.map(function (x) { return '<span>' + esc(new Date(x.t * 1000).toLocaleDateString(undefined, { weekday: 'short' })) + '</span>'; }).join('') + '</div>';
+    }).join('') + '</div><div class="adl">' + d.map(function (x) { return '<span>' + esc(A.evs ? dday(x.t) : new Date(x.t * 1000).toLocaleDateString(undefined, { weekday: 'short' })) + '</span>'; }).join('') + '</div>';
   }
   // Fun facts, praise only.
   function facts() {
@@ -273,22 +329,27 @@
       var t = M.filter(function (m) { return b[1](m) > 0; }).sort(function (x, y) { return b[1](y) - b[1](x); }).slice(0, 3);
       if (!t.length) return '';
       return '<div class="mpb"><div class="tl">' + b[0] + '</div>' + t.map(function (m, i) {
-        return '<div class="mpr' + (isMe(m) ? ' myrow' : '') + '"><i style="background:' + MED[i] + '">' + (i + 1) + '</i><button class="lnk apick" data-i="' + m.i + '">' + esc(m.n) + '</button><span>' + b[2](m) + '</span></div>';
+        return '<div class="mpr' + (isMe(m) ? ' myrow' : '') + '"><i style="background:' + MED[i] + '">' + (i + 1) + '</i><button class="lnk apick" data-i="' + esc(m.id) + '">' + esc(m.n) + '</button><span>' + b[2](m) + '</span></div>';
       }).join('') + '</div>';
     }).join('') + '</div>';
   }
 
   // ---------- render ----------
   function aocRender() {
-    var full = A;
+    var full = A, one = A;
     if (A && A.ev) {
+      if (ASP !== '1' && AV !== 'st') {
+        var ids = spanIds(), got = ids.map(function (id) { return id === A.ev.id ? A : ACACHE[id]; }).filter(function (x) { return x && x.ev; });
+        spanLoad(ids);
+        if (got.length > 1) { var f0 = ADF, t0 = ADT; ADF = ADT = ''; A = prep(merge(got, full), true); ADF = f0; ADT = t0; A.evs = got; full = A; }
+      }
       var L = DAYS = evDays(A);   // a range from an old link, or one that covers every day, is no range
       if (ADF && L.indexOf(ADF) < 1) ADF = '';
       if (ADT && (L.indexOf(ADT) < 0 || ADT === L[L.length - 1])) ADT = '';
       if (ADF && ADT && ADF > ADT) ADF = ADT = '';
-      if ((ADF || ADT) && AV !== 'st') A = prep(A.raw, true);
+      if ((ADF || ADT) && AV !== 'st') { A = prep(A.raw, true); A.evs = full.evs; }
     }
-    try { aocDraw(full); } finally { A = full; }
+    try { aocDraw(full); } finally { A = one; }
   }
   function aocDraw(full) {
     var box = document.getElementById('aocbody');
@@ -310,8 +371,8 @@
 
     if (AV === 'hi') {
       if (M1) h += memberCard(M1);
-      else if (A.rng && who >= 0) h += '<div class="notes">No attacks by or on ' + esc(pn(who)) + ' on these days.</div>';
-      else if (A.rng && !A.R.length) h += '<div class="notes">No attacks on record for these days.</div>';
+      else if (A.rng && who >= 0) h += '<div class="notes">No attacks by or on ' + esc(pn(who)) + ' ' + whenTxt() + '.</div>';
+      else if (A.rng && !A.R.length) h += '<div class="notes">No attacks on record ' + whenTxt() + '.</div>';
       else {
         var T = A.tot;
         h += '<div class="atiles">' + (place && !A.rng ? tile('Place', ord(place) + ' <small>of ' + st.length + '</small>') +
@@ -322,7 +383,7 @@
           tile(ev.castle && !A.rng ? 'Castle level' : 'Members attacking', ev.castle && !A.rng ? ev.castle.lvl : T.who, ev.castle && !A.rng ? T.who + ' members attacked' : (ev.roster ? 'of ' + ev.roster.length : '')) + '</div>';
         var rs = A.rng ? '' : raceSvg(ev);
         if (rs) h += '<div class="defbox"><h3>The coin race</h3>' + rs + '</div>';
-        if (A.days.length > 1) h += '<div class="defbox"><h3>Our attacks by day <span class="k" style="font-weight:400;font-size:11px">(green = won)</span></h3>' + daysBars() + '</div>';
+        if (A.days.length > 1) h += '<div class="defbox"><h3>Our attacks by ' + (A.evs ? 'AoC' : 'day') + ' <span class="k" style="font-weight:400;font-size:11px">(green = won)</span></h3>' + daysBars() + '</div>';
         h += boards();
         var F = facts();
         if (F.length) h += '<div class="defbox"><h3>Fun facts</h3><ul class="afacts">' + F.map(function (x) { return '<li' + (x[0] && isMe(x[0]) ? ' class="myf"' : '') + '>' + x[1] + '</li>'; }).join('') + '</ul></div>';
@@ -342,7 +403,7 @@
       var rows = A.M.slice().sort(function (a, b) { var p = val(a, ASORT.k), q2 = val(b, ASORT.k); return (p > q2 ? 1 : p < q2 ? -1 : 0) * ASORT.d; });
       h += '<div style="overflow-x:auto;margin:10px 4px 0"><table class="mtab"><thead><tr>' + cols.map(function (c) { return '<th data-k="' + c[0] + '" tabindex="0" aria-sort="' + (ASORT.k === c[0] ? (ASORT.d < 0 ? 'descending' : 'ascending') : 'none') + '">' + c[1] + '</th>'; }).join('') + '</tr></thead><tbody>' +
         rows.map(function (m) {
-          return '<tr class="' + (isMe(m) ? 'me' : '') + '"><td><button class="lnk apick" data-i="' + m.i + '">' + esc(m.n) + '</button></td><td>' + (m.at || '\u2013') + '</td><td>' + (m.at ? m.w : '\u2013') + '</td><td>' + (m.at ? pct(m.w, m.at) : '\u2013') + '</td><td>' + (m.c ? big(m.c) : '\u2013') +
+          return '<tr class="' + (isMe(m) ? 'me' : '') + '"><td><button class="lnk apick" data-i="' + esc(m.id) + '">' + esc(m.n) + '</button></td><td>' + (m.at || '\u2013') + '</td><td>' + (m.at ? m.w : '\u2013') + '</td><td>' + (m.at ? pct(m.w, m.at) : '\u2013') + '</td><td>' + (m.c ? big(m.c) : '\u2013') +
             '</td><td>' + (m.dc ? big(m.dc) : '\u2013') + '</td><td>' + (m.df || '\u2013') + '</td><td>' + (m.df ? m.dh : '\u2013') + '</td>' + (A.rng ? '' : '<td>' + (m.cp ? big(m.cp) : '\u2013') + '</td>') + '</tr>';
         }).join('') + '</tbody></table></div><div class="k" style="font-size:11px;margin:4px 4px 0">Click a column to sort, or a name to open that member. Fight coins = coins paid for their attacks (won or lost) plus defences held (Def coins); coins from holding a spot on the map are not in it.' + (A.rng ? '' : ' Castle = coins put into our castle' + (ev.castle ? ', as of ' + esc(dt(ev.castle.at)) : '') + '.') + '</div>';
     } else if (AV === 'act') {
@@ -367,11 +428,27 @@
     wire(box);
   }
   function rangeCtl() {
-    var L = DAYS, on = ADF || ADT;
-    if (L.length < 2) return '';
-    var opt = function (cur, dflt, pre) { return L.map(function (k) { return '<option value="' + (k === dflt ? '' : k) + '"' + (k === (cur || dflt) ? ' selected' : '') + '>' + pre + esc(dname(k)) + '</option>'; }).join(''); };
-    return '<div class="mctl"><select id="afrom" aria-label="From day">' + opt(ADF, L[0], 'From ') + '</select><select id="ato" aria-label="To day">' + opt(ADT, L[L.length - 1], 'To ') + '</select></div>' +
-      (on ? '<div class="k" style="font-size:12px;margin:8px 4px 0">Only ' + esc(rngName()) + '. <button id="aalld" class="lnk">All days</button></div>' : '');
+    var L = DAYS, on = ADF || ADT, h = '', i = Math.max(0, AEV.indexOf(AID || AEV[0])), n = AEV.length, left = n - i;
+    if (n > 1) {
+      var sp = [['1', 'This AoC only']];
+      [2, 3, 5].forEach(function (k) { if (left >= k && !(i === 0 && k === n)) sp.push([String(k), i === 0 ? 'Last ' + k + ' AoCs' : 'This AoC and ' + (k === 2 ? 'the one' : 'the ' + (k - 1)) + ' before']); });
+      sp.push(['all', 'All ' + n + ' AoCs']);
+      if (!sp.some(function (x) { return x[0] === ASP; })) sp.push([ASP, 'This AoC and all before']);
+      h += '<select id="aspan" aria-label="How many AoCs" style="flex-basis:100%">' + sp.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === ASP ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>';
+    }
+    if (L.length > 1) {
+      var opt = function (cur, dflt, pre) { return L.map(function (k) { return '<option value="' + (k === dflt ? '' : k) + '"' + (k === (cur || dflt) ? ' selected' : '') + '>' + pre + esc(dname(k)) + '</option>'; }).join(''); };
+      h += '<select id="afrom" aria-label="From day">' + opt(ADF, L[0], 'From ') + '</select><select id="ato" aria-label="To day">' + opt(ADT, L[L.length - 1], 'To ') + '</select>';
+    }
+    var note = [];
+    if (ASP !== '1') {
+      var ids = spanIds(), bad = ids.filter(function (id) { return ABAD[id]; }).length, wait = ids.filter(function (id) { return !ACACHE[id] && !ABAD[id]; }).length;
+      if (A.evs) note.push(on ? 'Only ' + esc(rngName()) + ', out of ' + A.evs.length + ' AoCs.' : 'Showing ' + A.evs.length + ' AoCs together, ' + esc(rngName()) + '.');
+      if (wait) note.push('Loading ' + wait + ' more\u2026');
+      if (bad) note.push(bad + ' could not be loaded. <button id="aretry" class="lnk">Try again</button>');
+    } else if (on) note.push('Only ' + esc(rngName()) + '.');
+    if (on) note.push('<button id="aalld" class="lnk">All days</button>');
+    return (h ? '<div class="mctl">' + h + '</div>' : '') + (note.length ? '<div class="k" style="font-size:12px;margin:8px 4px 0">' + note.join(' ') + '</div>' : '');
   }
   function memberCard(m) {
     var me1 = isMe(m), r = A.R.filter(function (x) { return x.a === m.i; });
@@ -413,7 +490,7 @@
     var block = function (list, title, verb) {
       var hh = '', tt = A.ev.T;
       [['Heroes', 0], ['Titans', 1]].forEach(function (k) {
-        var l = list.filter(function (x) { return (tt[x.t] || [])[1] === k[1]; }).slice(0, 5);
+        var l = list.filter(function (x) { return (tt[x.t] || [])[1] === k[1]; }).slice(0, A.evs ? 10 : 5);
         if (!l.length) return;
         hh += '<div class="gl" style="grid-column:1/-1;margin-top:6px">' + k[0] + '</div>' + l.map(function (x, i) {
           var by = Object.keys(x.by);
@@ -422,15 +499,18 @@
       });
       return hh ? '<div class="defbox"><h3>' + title + '</h3><div class="ag">' + hh + '</div></div>' : '';
     };
-    var when = A.rng ? 'on these days' : 'this AoC';
+    var when = whenTxt();
     var h = block(rank(atk), 'Our best attack teams ' + when, 'won') + block(rank(def), 'Our best walls ' + when, 'held');
-    return (h || '<div class="notes">Not enough team records for ' + (A.rng ? 'these days' : 'this AoC yet') + ' (3+ fights per team).</div>') + '<div class="k" style="font-size:11px;margin:6px 4px 0">Teams with 3 or more fights ' + (A.rng ? 'on these days' : 'in this AoC') + ', best record first.</div>';
+    return (h || '<div class="notes">Not enough team records for ' + (A.rng ? 'this range' : 'this AoC yet') + ' (3+ fights per team).</div>') + '<div class="k" style="font-size:11px;margin:6px 4px 0">Teams with 3 or more fights ' + (A.rng ? whenTxt() : 'in this AoC') + ', best record first.</div>';
   }
   function wire(box) {
     var on = function (id, f) { var el = document.getElementById(id); if (el) el.onchange = f; };
     on('aview', function () { AV = this.value; ALIM = 60; aocRender(); aocUrl(); });
     on('awho', function () { AW = this.value; ALIM = 60; aocRender(); aocUrl(); });
     on('aside', function () { ASIDE = this.value; ALIM = 60; aocRender(); });
+    on('aspan', function () { ASP = this.value; ADF = ADT = ''; ABAD = {}; ALIM = 60; aocRender(); aocUrl(); });
+    var rt = document.getElementById('aretry');
+    if (rt) rt.onclick = function () { ABAD = {}; aocRender(); };
     on('afrom', function () { ADF = this.value; if (ADF && ADT && ADF > ADT) ADT = ADF; ALIM = 60; aocRender(); aocUrl(); });
     on('ato', function () { ADT = this.value; if (ADT && ADF && ADT < ADF) ADF = ADT; ALIM = 60; aocRender(); aocUrl(); });
     var ad = document.getElementById('aalld');
@@ -441,7 +521,7 @@
     var sa = document.getElementById('aseeall');
     if (sa) sa.onclick = function () { AV = 'act'; ALIM = 60; aocRender(); aocUrl(); };
     Array.prototype.forEach.call(box.querySelectorAll('.apick'), function (b) {
-      b.onclick = function () { var p = A.P[+b.dataset.i]; if (!p) return; var u = me || ls.get('gw_me_id'); AW = p[4] === u ? 'me' : p[4]; AV = 'hi'; aocRender(); aocUrl(); box.scrollIntoView({ block: 'start' }); };
+      b.onclick = function () { var id = b.dataset.i; if (!id) return; var u = me || ls.get('gw_me_id'); AW = id === u ? 'me' : id; AV = 'hi'; aocRender(); aocUrl(); box.scrollIntoView({ block: 'start' }); };
     });
     Array.prototype.forEach.call(box.querySelectorAll('.mtab th[data-k]'), function (th) {
       var go = function () { if (ASORT.k === th.dataset.k) ASORT.d = -ASORT.d; else { ASORT.k = th.dataset.k; ASORT.d = th.dataset.k === 'n' ? 1 : -1; } aocRender(); };
@@ -463,6 +543,7 @@
   if ((q('av') || '') && VIEWS.some(function (v) { return v[0] === q('av'); })) AV = q('av');
   if (/^(me|\d+)$/.test(q('ap') || '')) AW = q('ap');
   if (/^\d{4}-\d{2}-\d{2}$/.test(q('ae') || '')) AID = q('ae');
+  if (/^(2|3|5|all)$/.test(q('an') || '')) ASP = q('an');
   if (/^\d{4}-\d{2}-\d{2}$/.test(q('af') || '')) ADF = q('af');
   if (/^\d{4}-\d{2}-\d{2}$/.test(q('at') || '')) ADT = q('at');
   if (q('tab') === 'aoc') setTab('aoc', false);
